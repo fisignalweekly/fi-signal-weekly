@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30",
+  "updated": "2026-12-01",
   "rows": [
     {
       "type": "merger",
@@ -7870,6 +7870,40 @@
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
       "fi_match": "holding_company_out_of_state"
+    },
+    {
+      "id": "t458",
+      "type": "executive",
+      "institution": "Land of Lincoln Credit Union",
+      "state": "IL",
+      "date": "2026-11-30",
+      "added": "2026-12-01",
+      "summary": "Land of Lincoln Credit Union of Decatur, Illinois (about $499 million in assets as of June 30, 2026, per NCUA), said on November 30, 2026 that it promoted Brittni Stout, previously Vice President of Compliance, to Senior Vice President and Chief Compliance Officer.",
+      "source_url": "https://www.cuinsight.com/press-release/llcu-promotes-brittni-stout-to-senior-vice-president-and-chief-compliance-officer-cco/",
+      "fi_id": "ncua-63716",
+      "fi_name": "Land of Lincoln",
+      "charter_type": "cu",
+      "fi_assets_usd": 498907997,
+      "fi_assets_as_of": "2026Q2",
+      "fi_assets_date": "2026-06-30",
+      "fi_match": "name_state"
+    },
+    {
+      "id": "t459",
+      "type": "merger",
+      "institution": "North Little Rock Educators Federal Credit Union / Arkansas Federal Credit Union",
+      "state": "AR",
+      "date": "2026-12-01",
+      "added": "2026-12-01",
+      "summary": "NCUA's proposed-merger comment list shows North Little Rock Educators Federal Credit Union (North Little Rock, Arkansas; about $0.6 million in assets as of June 30, 2026, per NCUA) merging into continuing Arkansas Federal Credit Union (Little Rock, Arkansas; about $3.16 billion in assets as of June 30, 2026, per NCUA), with the member vote dated January 21, 2027 (docket NCUA-2026-2377).",
+      "source_url": "https://ncua.gov/support-services/credit-union-merger-acquisition/comments-proposed-credit-union-mergers#North Little Rock Educators Federal Credit Union / Arkansas Federal Credit Union",
+      "fi_id": "ncua-24434",
+      "fi_name": "North Little Rock Educators",
+      "charter_type": "cu",
+      "fi_assets_usd": 552762,
+      "fi_assets_as_of": "2026Q2",
+      "fi_assets_date": "2026-06-30",
+      "fi_match": "name_state"
     }
   ]
 }
