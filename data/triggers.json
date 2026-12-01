@@ -7904,6 +7904,23 @@
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
       "fi_match": "name_state"
+    },
+    {
+      "id": "t460",
+      "type": "merger",
+      "institution": "Hanscom Federal Credit Union / Alden Credit Union",
+      "state": "MA / MA",
+      "date": "2026-11-23",
+      "added": "2026-12-01",
+      "summary": "The Massachusetts Credit Union Share Insurance Corporation filed a lawsuit in Suffolk Superior Court, reported by Banker & Tradesman on November 23, 2026, seeking to block the proposed merger of Alden Credit Union of Chicopee, Massachusetts, into Hanscom Federal Credit Union, after the MSIC board voted on September 10, 2026 to deny the merger.",
+      "source_url": "https://bankerandtradesman.com/lawsuit-looks-to-stop-hanscom-federal-credit-union-merger/",
+      "fi_id": "ncua-9095",
+      "fi_name": "Hanscom",
+      "charter_type": "cu",
+      "fi_assets_usd": 2176313938,
+      "fi_assets_as_of": "2026Q2",
+      "fi_assets_date": "2026-06-30",
+      "fi_match": "name_unique_out_of_state"
     }
   ]
 }
