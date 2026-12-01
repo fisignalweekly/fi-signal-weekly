@@ -7921,6 +7921,57 @@
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
       "fi_match": "name_unique_out_of_state"
+    },
+    {
+      "id": "t461",
+      "type": "merger",
+      "institution": "NATCOM Bancshares, Inc. (National Bank of Commerce) / CNB Financial Corporation (Center National Bank)",
+      "state": "WI / MN",
+      "date": "2026-11-30",
+      "added": "2026-12-01",
+      "summary": "NATCOM Bancshares, Inc. of Superior, Wisconsin, the parent of National Bank of Commerce (about $2.33 billion in assets as of September 30, 2026, per FDIC), announced on November 30, 2026 that it signed a definitive agreement to acquire CNB Financial Corporation and its subsidiary, Center National Bank of Litchfield, Minnesota (about $243 million in assets as of September 30, 2026, per FDIC). The purchase price was not disclosed. The combined organization is expected to have about $2.6 billion in assets and 23 locations, with an application to the Federal Reserve Bank of Minneapolis to be filed within 30 days of the announcement and account and branch conversion planned in the first half of 2027.",
+      "source_url": "https://www.nbcbanking.com/center-national-bank-acquisition/",
+      "fi_id": "fdic-14266",
+      "fi_name": "National Bank of Commerce",
+      "charter_type": "bank",
+      "fi_assets_usd": 2233301000,
+      "fi_assets_as_of": "2026Q2",
+      "fi_assets_date": "2026-06-30",
+      "fi_match": "holding_company_out_of_state"
+    },
+    {
+      "id": "t462",
+      "type": "merger",
+      "institution": "Equity Bancshares, Inc. (Equity Bank) / Lincoln Bancorp (Lincoln Savings Bank)",
+      "state": "KS / IA",
+      "date": "2026-12-01",
+      "added": "2026-12-01",
+      "summary": "Equity Bancshares, Inc. of Wichita, Kansas, the holding company for Equity Bank (about $7.58 billion in assets as of September 30, 2026, per FDIC), announced the completion of its merger with Lincoln Bancorp, parent of Lincoln Savings Bank of Reinbeck, Iowa (about $1.74 billion in assets as of September 30, 2026, per FDIC), effective December 1, 2026. Lincoln's 16 Iowa locations became part of Equity Bank on that date, and Equity said the combined company has about $9.1 billion in pro forma consolidated assets and operates in Arkansas, Iowa, Kansas, Missouri, Nebraska, and Oklahoma, with core and digital banking systems scheduled to convert in April 2027.",
+      "source_url": "https://www.businesswire.com/news/home/20261201082070/en/Equity-Bancshares-Inc.-Completes-Merger-with-Lincoln-Bancorp",
+      "fi_id": "fdic-25858",
+      "fi_name": "Equity Bank",
+      "charter_type": "bank",
+      "fi_assets_usd": 7714314000,
+      "fi_assets_as_of": "2026Q2",
+      "fi_assets_date": "2026-06-30",
+      "fi_match": "holding_company_out_of_state"
+    },
+    {
+      "id": "t463",
+      "type": "executive",
+      "institution": "First Bank Texas (First Baird Bancshares, Inc.)",
+      "state": "TX",
+      "date": "2026-12-01",
+      "added": "2026-12-01",
+      "summary": "First Bank Texas (First National Bank and Trust Company of Weatherford, Texas; about $952 million in assets as of September 30, 2026, per FDIC) announced on December 1, 2026 that it appointed Charles Carrier as Chief Financial Officer.",
+      "source_url": "https://fortworthbusiness.com/banking/first-bank-texas-names-charles-carrier-chief-financial-officer/",
+      "fi_id": "fdic-5575",
+      "fi_name": "First National Bank and Trust Company of Weatherford",
+      "charter_type": "bank",
+      "fi_assets_usd": 968323000,
+      "fi_assets_as_of": "2026Q2",
+      "fi_assets_date": "2026-06-30",
+      "fi_match": "holding_company"
     }
   ]
 }
