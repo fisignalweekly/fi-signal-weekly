@@ -8072,7 +8072,14 @@
       "added": "2026-09-03",
       "summary": "Baker Boyer announced that its board elected Clifford 'Kip' Kontos as President and CEO after Mark Kajita retired.",
       "source_url": "https://www.bakerboyer.com/resources/announcements-and-events/baker-boyer-announces-kip-kontos-as-its-12th-president-and-ceo-and-honors-the-retirement-of-mark-kajita",
-      "backfill": true
+      "backfill": true,
+      "fi_id": "fdic-2987",
+      "fi_name": "Baker-Boyer National Bank",
+      "charter_type": "bank",
+      "fi_assets_usd": 692859000,
+      "fi_assets_as_of": "2026Q2",
+      "fi_assets_date": "2026-06-30",
+      "fi_match": "override"
     },
     {
       "id": "t470",

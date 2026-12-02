@@ -2007,7 +2007,7 @@
 ["TX","southwest-bank","Southwest Bank","Odessa",0,694,0,""],
 ["KS","envista-cu","Envista","Topeka",1,693,0,""],
 ["ID","freedom-northwest-cu","Freedom Northwest","Kamiah",1,693,0,""],
-["WA","baker-boyer-national-bank","Baker-Boyer National Bank","Walla Walla",0,693,0,""],
+["WA","baker-boyer-national-bank","Baker-Boyer National Bank","Walla Walla",0,693,1,"Baker Boyer Bank"],
 ["MN","hometown-bank","HomeTown  Bank","Carver",0,692,0,""],
 ["TX","citizens-national-bank-cameron","Citizens National Bank","Cameron",0,692,0,""],
 ["MN","premier-bank-minnesota","Premier Bank Minnesota","Hastings",0,691,0,""],
