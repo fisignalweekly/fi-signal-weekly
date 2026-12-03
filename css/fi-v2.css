@@ -173,6 +173,7 @@
   font-size:18px;
   line-height:1.3;
   font-weight:800;
+  color:var(--ink);
   text-wrap:balance;
 }
 .fi-page .fi-sub-lead{
@@ -186,6 +187,7 @@
    At 1440 Chromium the live embed measured 344px tall in a 420px card, 24px over spec 01's 320px reserve.
    Floor this placement at 348px from 820 up, without changing the homepage hero. */
 .fi-page .subscribe.fi-sub .subscribe-form{max-width:420px}
+@container (min-width:415px){.fi-page .subscribe.fi-sub .subscribe-form{min-height:344px}}
 @media(min-width:820px){
   .fi-page .subscribe.fi-sub .subscribe-form{min-height:348px}
 }

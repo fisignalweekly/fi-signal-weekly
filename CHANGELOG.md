@@ -6,6 +6,8 @@ Production releases of the FI Signal Weekly site. Entries are dated in Eastern T
 
 Adds an inline Friday digest signup form at the end of each institution page, with a reserved height so the layout stays stable and a fallback link if the form does not load.
 
+Raises the reserved card height between 415 and 819 pixels so the loaded form does not shift the page, and sets the section heading to the site ink color.
+
 ## v1.5.0 (2026-11-24, ET)
 
 Adds a public page for vendor platform notices, with dated facts, the vendor's own wording, and a filterable list of institutions from a login-page scan.
