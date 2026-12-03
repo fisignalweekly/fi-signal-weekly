@@ -2,6 +2,10 @@
 
 Production releases of the FI Signal Weekly site. Entries are dated in Eastern Time and listed newest first. Version numbers follow semantic versioning: the patch number increases for a fix, the minor number for a feature, and the major number for a breaking change.
 
+## v1.6.0 (2026-12-03, ET)
+
+Adds an inline Friday digest signup form at the end of each institution page, with a reserved height so the layout stays stable and a fallback link if the form does not load.
+
 ## v1.5.0 (2026-11-24, ET)
 
 Adds a public page for vendor platform notices, with dated facts, the vendor's own wording, and a filterable list of institutions from a login-page scan.

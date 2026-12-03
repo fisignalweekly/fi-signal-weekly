@@ -123,13 +123,31 @@ def record_link(x):
 
 def asset_hash():
     h = hashlib.sha1()
-    for p in ("css/style.css", "css/fi-v2.css", "js/fi-search.js", "js/fi-chart.js"):
+    for p in ("css/style.css", "css/fi-v2.css", "js/fi-search.js", "js/fi-chart.js", "js/fi-sub.js"):
         with open(os.path.join(ROOT, p), "rb") as f:
             h.update(f.read())
     return h.hexdigest()[:10]
 
 
 # ---------------------------------------------------------------- page shell
+# Spec 12 (FSG-01): inline Beehiiv form on institution pages only. Placement UTMs live on
+# the iframe src and the fallback / noscript links, not on the /fi/ page URL, so Beehiiv
+# can attribute utm_campaign=fi_page. Same form id as the homepage hero.
+FI_PAGE_UTM = "utm_source=fisignalweekly.com&utm_medium=site&utm_campaign=fi_page"
+FI_SUBSCRIBE = (
+    '<section id="subscribe" class="subscribe fi-sub" aria-label="Friday digest signup">'
+    '<h2 id="fi-sub-h">Subscribe to the Friday digest</h2>'
+    '<p class="fi-sub-lead">One free email every Friday with the week\'s new triggers.</p>'
+    '<div class="subscribe-form">'
+    f'<a class="cta subscribe-fallback" href="https://fisignalweekly.beehiiv.com/subscribe?{FI_PAGE_UTM}" rel="noopener">Subscribe to the Friday digest</a>'
+    f'<iframe title="Friday digest signup" loading="lazy" src="https://subscribe-forms.beehiiv.com/v3/forms/703c548c-7539-4628-9106-647d8a871b28?{FI_PAGE_UTM}"></iframe>'
+    '</div>'
+    f'<p class="note small">Trouble subscribing? <a href="https://fisignalweekly.beehiiv.com/subscribe?{FI_PAGE_UTM}" rel="noopener">Use the plain signup page</a>.</p>'
+    f'<noscript><p class="note small"><a href="https://fisignalweekly.beehiiv.com/subscribe?{FI_PAGE_UTM}" rel="noopener">Subscribe to the Friday digest</a></p></noscript>'
+    '</section>'
+)
+
+
 def page(title, desc, path, body, noindex=False, extra_head="", scripts=""):
     url = SITE + path
     robots = '<meta name="robots" content="noindex,follow">\n' if noindex else ""
@@ -476,7 +494,7 @@ def build(files):
                 S.exec_section(rows, TYPE_LABEL) +
                 S.history_section(cr.get("hist"), rows, CLASS_LABEL, x["charter_type"], TYPE_LABEL) + hist +
                 S.similar_section(x, sim, sim_v, st_name, tier_name[x["_tier"]], fi_li) +
-                f'<p class="more-links"><a href="/?state={e(x["state"])}">{e(st_name)} on the board</a><a href="/fi/{x["state"].lower()}/">All {e(st_name)} institutions</a><a href="/fi/assets/{e(x["_tier"])}/">{e(dict((t[0], t[1]) for t in TIERS)[x["_tier"]])}</a></p></article>')
+                f'<p class="more-links"><a href="/?state={e(x["state"])}">{e(st_name)} on the board</a><a href="/fi/{x["state"].lower()}/">All {e(st_name)} institutions</a><a href="/fi/assets/{e(x["_tier"])}/">{e(dict((t[0], t[1]) for t in TIERS)[x["_tier"]])}</a></p>' + FI_SUBSCRIBE + '</article>')
         place = f'{x["city"]}, {x["state"]}'
         if rows:
             latest = rows[0]
@@ -489,7 +507,7 @@ def build(files):
                     f'. Charter, website and {"NCUA" if x["charter_type"] == "cu" else "FDIC"} record.')
         files[x["_path"].lstrip("/") + "index.html"] = page(title, desc, x["_path"], body, noindex=not x["_n"],
                                                             extra_head=f'\n<link rel="stylesheet" href="/css/fi-v2.css?v={V}">',
-                                                            scripts=f'<script src="/js/fi-chart.js?v={V}" defer></script>\n')
+                                                            scripts=f'<script src="/js/fi-chart.js?v={V}" defer></script>\n<script src="/js/fi-sub.js?v={V}" defer></script>\n')
 
     # state pages
     by_state = defaultdict(list)
