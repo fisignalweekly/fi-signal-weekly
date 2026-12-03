@@ -87,10 +87,10 @@ class OutOfStateWebsiteRule(unittest.TestCase):
         self.assertEqual(how, "name_unique_out_of_state")
 
     def test_compound_state_name_match_not_replaced_by_other_same_state_website(self):
-        # Compound row state "WI / WI" is not equal to "WI", so the matcher labels a
-        # unique in-listed-state name as name_unique_out_of_state. A different
-        # same-state bank may own the source domain (the second-named FI). Keep
-        # the first-named unique match; do not retarget onto the source domain.
+        # Compound row state "WI / WI" lists WI, so the first-named unique match
+        # is in-state (name_state). A different same-state bank may own the
+        # source domain (the second-named FI). Keep the first-named match; do
+        # not retarget onto the source domain.
         rec, how = link(
             [
                 bank("fdic-20001", "North Ridge Bank, N.A.", "WI", "www.northridge.example"),
@@ -104,7 +104,7 @@ class OutOfStateWebsiteRule(unittest.TestCase):
         )
         self.assertIsNotNone(rec)
         self.assertEqual(rec["id"], "fdic-20001")
-        self.assertEqual(how, "name_unique_out_of_state")
+        self.assertEqual(how, "name_state")
 
     def test_ambiguous_same_state_websites_block_out_of_state_match(self):
         rec, how = link(
@@ -141,6 +141,122 @@ class OutOfStateWebsiteRule(unittest.TestCase):
         self.assertIsNotNone(rec)
         self.assertEqual(rec["id"], "fdic-10001")
         self.assertEqual(how, "name_state")
+
+
+class CompoundRowStates(unittest.TestCase):
+    """Rows whose state field lists more than one code, e.g. 'WI / WI' or 'ND / TX'."""
+
+    def test_row_states_splits_and_dedupes(self):
+        self.assertEqual(li.row_states({"state": "WI / WI"}), {"WI"})
+        self.assertEqual(li.row_states({"state": "ND / TX"}), {"ND", "TX"})
+        self.assertEqual(li.row_states({"state": "NE / CO / NM"}), {"NE", "CO", "NM"})
+        self.assertEqual(li.row_states({"state": "MO"}), {"MO"})
+        self.assertEqual(li.row_states({"state": ""}), set())
+        self.assertEqual(li.row_states({}), set())
+
+    def test_repeated_compound_state_is_in_state(self):
+        rec, how = link(
+            [bank("fdic-30001", "North Ridge Bank, N.A.", "WI")],
+            row("North Ridge Bank / Lakeside State Bank", "WI / WI", "https://example.com/merger"),
+        )
+        self.assertIsNotNone(rec)
+        self.assertEqual(rec["id"], "fdic-30001")
+        self.assertEqual(how, "name_state")
+
+    def test_two_listed_states_match_first(self):
+        rec, how = link(
+            [bank("fdic-30002", "Prairie Trust Bank", "ND")],
+            row("Prairie Trust Bank / Dominion Bank", "ND / TX", "https://example.com/merger"),
+        )
+        self.assertIsNotNone(rec)
+        self.assertEqual(rec["id"], "fdic-30002")
+        self.assertEqual(how, "name_state")
+
+    def test_two_listed_states_match_second_code(self):
+        rec, how = link(
+            [bank("fdic-30003", "Prairie Trust Bank", "TX")],
+            row("Prairie Trust Bank / Dominion Bank", "ND / TX", "https://example.com/merger"),
+        )
+        self.assertIsNotNone(rec)
+        self.assertEqual(rec["id"], "fdic-30003")
+        self.assertEqual(how, "name_state")
+
+    def test_second_segment_in_listed_state(self):
+        rec, how = link(
+            [cu("ncua-40001", "Smart Financial", "TX")],
+            row("TDECU / Smart Financial Credit Union", "TX / TX", "https://example.com/merger"),
+        )
+        self.assertIsNotNone(rec)
+        self.assertEqual(rec["id"], "ncua-40001")
+        self.assertEqual(how, "name_state_segment2")
+
+    def test_first_named_in_listed_state_wins_over_later_segment(self):
+        # Two CUs share a short trade name nationwide, so the first name is not
+        # unique. The first-named CU is in one of the row's listed states and
+        # must win over a later-named unique CU in the other listed state.
+        rec, how = link(
+            [
+                cu("ncua-40002", "SAFE", "CA"),
+                cu("ncua-40003", "SAFE", "SC"),
+                cu("ncua-40004", "Boeing Employees", "WA", also="BECU"),
+            ],
+            row("SAFE Credit Union / BECU", "CA / WA", "https://example.com/merger"),
+        )
+        self.assertIsNotNone(rec)
+        self.assertEqual(rec["id"], "ncua-40002")
+        self.assertEqual(how, "name_state")
+
+    def test_compound_still_true_out_of_state_when_unique(self):
+        rec, how = link(
+            [bank("fdic-30004", "RiverFirst Bank", "IL", "www.riverfirstbank.com")],
+            row("River First Bank", "CA / WA", "https://rfb.bank/news"),
+        )
+        self.assertIsNotNone(rec)
+        self.assertEqual(rec["id"], "fdic-30004")
+        self.assertEqual(how, "name_unique_out_of_state")
+
+    def test_compound_true_out_of_state_yields_to_same_state_website(self):
+        rec, how = link(
+            [
+                bank("fdic-30004", "RiverFirst Bank", "IL", "www.riverfirstbank.com"),
+                bank("fdic-30005", "Rivers Bank of the Valley", "CA", "www.RFB.bank"),
+            ],
+            row("River First Bank", "CA / WA", "https://rfb.bank/news"),
+        )
+        self.assertIsNotNone(rec)
+        self.assertEqual(rec["id"], "fdic-30005")
+        self.assertEqual(how, "website_state")
+
+    def test_holding_company_in_listed_state(self):
+        rec, how = link(
+            [bank("fdic-30006", "Valley National Bank", "NJ", assets=2000, hc="Valley National Bancorp")],
+            row("Valley National Bancorp (Valley Bank) / Other Bancorp", "NJ / IL", "https://example.com/merger"),
+        )
+        self.assertIsNotNone(rec)
+        self.assertEqual(rec["id"], "fdic-30006")
+        self.assertEqual(how, "holding_company")
+
+    def test_holding_company_still_out_of_state_when_not_listed(self):
+        rec, how = link(
+            [bank("fdic-30007", "Valley National Bank", "KS", assets=2000, hc="Valley National Bancorp")],
+            row("Valley National Bancorp (Valley Bank) / Other Bancorp", "NJ / IL", "https://example.com/merger"),
+        )
+        self.assertIsNotNone(rec)
+        self.assertEqual(rec["id"], "fdic-30007")
+        self.assertEqual(how, "holding_company_out_of_state")
+
+    def test_ambiguous_same_name_in_two_listed_states_is_unmatched(self):
+        rec, how = link(
+            [
+                bank("fdic-30008", "Prairie Trust Bank", "ND"),
+                bank("fdic-30009", "Prairie Trust Bank", "TX"),
+            ],
+            row("Prairie Trust Bank", "ND / TX", "https://example.com/news"),
+        )
+        self.assertIsNone(rec)
+        self.assertEqual(how, "unmatched")
+
+
 
 
 if __name__ == "__main__":
