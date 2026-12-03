@@ -70,8 +70,8 @@ def website_host(url):
 
 
 def row_states(row):
-    """Two-letter state codes listed on the row, splitting compound values such as 'ND / TX'."""
-    return [p.strip() for p in (row.get("state") or "").split("/") if p.strip()]
+    """State codes listed on the row, as a set. Splits compound values such as 'ND / TX' or 'WI / WI'."""
+    return {p.strip() for p in (row.get("state") or "").split("/") if p.strip()}
 
 
 def same_state_website_hits(row, inst):
@@ -169,7 +169,8 @@ def name_match(row, names, inst, idx):
             ids = idx.get((k, key), set()) or idx.get((k, key.replace(" ", "")), set())
             if not ids:
                 continue
-            in_state = [i for i in ids if inst[i]["state"] == row["state"]]
+            states = row_states(row)
+            in_state = [i for i in ids if inst[i]["state"] in states]
             if k == "hc":  # holding company -> its largest bank in the row's state (the lead bank)
                 if in_state:
                     return inst[max(in_state, key=lambda i: inst[i]["total_assets"] or 0)], "holding_company"
