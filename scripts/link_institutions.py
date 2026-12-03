@@ -15,7 +15,9 @@ Match order (first hit wins):
   2. an FDIC CERT / NCUA charter number recorded in the row's assets_note, if that record's name fits the
      main institution
   3. normalized exact name (or NCUA trade name, or FDIC holding-company name) in the row's state;
-     the same name outside the row's state only if it is unique nationwide
+     the same name outside the row's listed states only if it is unique nationwide, and only if no
+     same-state FDIC bank's website host matches the row's source URL host (if one does, that bank
+     is used instead: website_state; if more than one does, the out-of-state name is not used)
 
 Fields written on each row (and removed again if a row stops matching):
   fi_id, fi_name, charter_type (bank|cu), fi_assets_usd, fi_assets_as_of, fi_assets_date, fi_match
@@ -24,6 +26,7 @@ name-based bank/CU guess. Nothing else in a row is touched, and rows are never a
 Exit codes: 0 ok, 1 missing/invalid input, 3 (--check only) triggers.json is out of date.
 """
 import argparse, csv, json, os, re, sys
+from urllib.parse import urlparse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TRIG = os.path.join(ROOT, "data", "triggers.json")
@@ -53,6 +56,33 @@ def cu_norm(s):
     s = norm(s)
     s = re.sub(r"\b(federal credit union|credit union|fcu|cu)\b", " ", s)
     return " ".join(s.split())
+
+
+def website_host(url):
+    """Hostname of a source URL or FDIC website, lowercased, with a leading www. stripped."""
+    s = (url or "").strip()
+    if not s:
+        return ""
+    if "://" not in s:
+        s = "http://" + s
+    host = (urlparse(s).hostname or "").lower().rstrip(".")
+    return host[4:] if host.startswith("www.") else host
+
+
+def row_states(row):
+    """Two-letter state codes listed on the row, splitting compound values such as 'ND / TX'."""
+    return [p.strip() for p in (row.get("state") or "").split("/") if p.strip()]
+
+
+def same_state_website_hits(row, inst):
+    """FDIC banks in the row's listed states whose website host equals the source URL host."""
+    src = website_host(row.get("source_url"))
+    states = row_states(row)
+    if not src or not states:
+        return []
+    return [rec for rec in inst.values()
+            if rec["charter_type"] == "bank" and rec["state"] in states
+            and website_host(rec.get("website")) == src]
 
 
 def segment_names(seg):
@@ -149,7 +179,18 @@ def name_match(row, names, inst, idx):
             elif len(in_state) == 1:
                 return inst[in_state[0]], "name_state"
             elif not in_state and len(ids) == 1:
-                return inst[next(iter(ids))], "name_unique_out_of_state"
+                rec = inst[next(iter(ids))]
+                # True out-of-state only: the unique name's state is not one of the row's listed
+                # states. Compound values such as "WI / WI" would otherwise be treated as
+                # out-of-state and could be retargeted onto a different same-state bank that
+                # merely owns the source URL (the second-named FI in a merger row).
+                if rec["state"] not in row_states(row):
+                    hits = same_state_website_hits(row, inst)
+                    if len(hits) == 1:
+                        return hits[0], "website_state"
+                    if len(hits) > 1:
+                        continue
+                return rec, "name_unique_out_of_state"
     return None, None
 
 
