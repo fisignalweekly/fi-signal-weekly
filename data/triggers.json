@@ -7170,13 +7170,13 @@
       "source_url": "https://www.creditunion1.org/about/mergers/great-lakes/",
       "backfill": true,
       "added": "2026-04-14",
-      "fi_id": "ncua-60238",
-      "fi_name": "Great Lakes",
+      "fi_id": "ncua-68727",
+      "fi_name": "Credit Union 1",
       "charter_type": "cu",
-      "fi_assets_usd": 1432043991,
+      "fi_assets_usd": 2869898466,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "name_unique_out_of_state"
+      "fi_match": "override"
     },
     {
       "id": "t419",
