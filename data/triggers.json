@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02",
+  "updated": "2026-12-03",
   "rows": [
     {
       "type": "merger",
@@ -8658,6 +8658,23 @@
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
       "fi_match": "name_unique_out_of_state"
+    },
+    {
+      "id": "t503",
+      "type": "merger",
+      "institution": "Byline Bancorp, Inc. (Byline Bank) / Illinois State Bancorp, Inc. (First Nations Bank and The Bank of Bourbonnais)",
+      "state": "IL / IL",
+      "date": "2026-12-02",
+      "added": "2026-12-03",
+      "summary": "Byline Bancorp, Inc. of Chicago, Illinois, parent of Byline Bank (about $9.9 billion in consolidated total assets as of September 30, 2026, per the S-4), filed an S-4 registration statement on December 2, 2026 for its planned merger with Illinois State Bancorp, Inc. (about $609.6 million in total assets as of September 30, 2026, per the S-4), whose bank subsidiaries First Nations Bank and The Bank of Bourbonnais would merge into Byline Bank, under an agreement dated October 6, 2026; the parties said they are seeking to complete the merger in the first quarter of 2027, subject to Illinois State shareholder and voting-trust approvals and other closing conditions, including regulatory approvals.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1702750/0001193125-26-485387.txt",
+      "fi_id": "fdic-20624",
+      "fi_name": "Byline Bank",
+      "charter_type": "bank",
+      "fi_assets_usd": 9909436000,
+      "fi_assets_as_of": "2026Q2",
+      "fi_assets_date": "2026-06-30",
+      "fi_match": "holding_company_out_of_state"
     }
   ]
 }
