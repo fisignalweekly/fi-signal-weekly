@@ -2,6 +2,10 @@
 
 Production releases of the FI Signal Weekly site. Entries are dated in Eastern Time and listed newest first. Version numbers follow semantic versioning: the patch number increases for a fix, the minor number for a feature, and the major number for a breaking change.
 
+## v1.6.3 (2026-12-03, ET)
+
+Lets a board row show a corrected institution name when the regulator database still lists the previous one, through an optional name column on the existing institution override file. The directory page and its address stay as the regulator lists them.
+
 ## v1.6.2 (2026-12-03, ET)
 
 Treats a row whose state field lists more than one state (for example ND / TX) as in-state when the matched institution is in one of those states, instead of labeling it out-of-state.

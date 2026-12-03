@@ -259,5 +259,88 @@ class CompoundRowStates(unittest.TestCase):
 
 
 
+
+class FiNameOverride(unittest.TestCase):
+    """Optional fi_name column on institution_overrides.csv (last, backward-compatible)."""
+
+    def setUp(self):
+        import tempfile
+        self._tmp = tempfile.mkdtemp()
+
+    def tearDown(self):
+        import shutil
+        shutil.rmtree(self._tmp, ignore_errors=True)
+
+    def _write(self, content, name="overrides.csv"):
+        path = os.path.join(self._tmp, name)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(content)
+        return path
+
+    def test_three_column_file_has_no_names(self):
+        path = self._write(
+            "trigger_id,fi_id,note\n"
+            "t382,fdic-34517,People First Bank is CERT 34517\n"
+        )
+        ovr, names = li.load_overrides(path)
+        self.assertEqual(ovr, {"t382": "fdic-34517"})
+        self.assertEqual(names, {})
+
+    def test_optional_fi_name_column_read_only_when_set(self):
+        path = self._write(
+            "trigger_id,fi_id,note,fi_name\n"
+            "t004,ncua-23279,no display name,\n"
+            't382,fdic-34517,renamed,"People First Bank (formerly Peoples Bank of East Tennessee)"\n'
+        )
+        ovr, names = li.load_overrides(path)
+        self.assertEqual(ovr["t004"], "ncua-23279")
+        self.assertEqual(ovr["t382"], "fdic-34517")
+        self.assertNotIn("t004", names)
+        self.assertEqual(
+            names["t382"],
+            "People First Bank (formerly Peoples Bank of East Tennessee)",
+        )
+
+    def test_rows_without_fourth_field_still_parse(self):
+        path = self._write(
+            "trigger_id,fi_id,note,fi_name\n"
+            "t004,ncua-23279,short note\n"
+            "t382,fdic-34517,renamed,People First Bank (formerly Peoples Bank of East Tennessee)\n"
+        )
+        ovr, names = li.load_overrides(path)
+        self.assertEqual(ovr["t004"], "ncua-23279")
+        self.assertNotIn("t004", names)
+        self.assertEqual(
+            names["t382"],
+            "People First Bank (formerly Peoples Bank of East Tennessee)",
+        )
+
+    def test_linked_fields_uses_override_name(self):
+        rec = bank("fdic-34517", "Peoples Bank of East Tennessee", "TN")
+        fields = li.linked_fields(
+            rec,
+            "override",
+            "t382",
+            {"t382": "People First Bank (formerly Peoples Bank of East Tennessee)"},
+        )
+        self.assertEqual(fields["fi_id"], "fdic-34517")
+        self.assertEqual(
+            fields["fi_name"],
+            "People First Bank (formerly Peoples Bank of East Tennessee)",
+        )
+        self.assertEqual(fields["fi_match"], "override")
+        # The institution record itself is not renamed.
+        self.assertEqual(rec["name"], "Peoples Bank of East Tennessee")
+
+    def test_linked_fields_falls_back_to_record_name(self):
+        rec = bank("fdic-34517", "Peoples Bank of East Tennessee", "TN")
+        self.assertEqual(li.linked_fields(rec, "override", "t382", {})["fi_name"],
+                         "Peoples Bank of East Tennessee")
+        self.assertEqual(li.linked_fields(rec, "name_state", "t001", {"t382": "Other"})["fi_name"],
+                         "Peoples Bank of East Tennessee")
+        self.assertEqual(li.display_name(rec, "t382", None), "Peoples Bank of East Tennessee")
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
