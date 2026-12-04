@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "rows": [
     {
       "type": "merger",
@@ -8843,6 +8843,74 @@
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
       "fi_match": "name_state"
+    },
+    {
+      "id": "t514",
+      "type": "merger",
+      "institution": "First Mid Bancshares, Inc. / Evergreen Bancshares, Inc.",
+      "state": "IL / MO",
+      "date": "2026-11-30",
+      "added": "2026-12-04",
+      "summary": "First Mid Bancshares, Inc. of Mattoon, Illinois (about $9.33 billion in assets as of September 30, 2026, per FDIC), said in a December 3, 2026 Form 8-K that on November 30, 2026 it received approval from the Missouri Division of Finance for its planned merger with Evergreen Bancshares, Inc., a Missouri corporation, under an agreement dated October 28, 2026; the company said it is still waiting for approval from the Federal Reserve and anticipates closing in the first quarter of 2027, subject to that remaining regulatory approval and customary closing conditions.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/700565/0001171843-26-007883.txt",
+      "fi_id": "fdic-3705",
+      "fi_name": "First Mid Bank & Trust, National Association",
+      "charter_type": "bank",
+      "fi_assets_usd": 9142999000,
+      "fi_assets_as_of": "2026Q2",
+      "fi_assets_date": "2026-06-30",
+      "fi_match": "holding_company_out_of_state"
+    },
+    {
+      "id": "t515",
+      "type": "name_change",
+      "institution": "America's Credit Union / Flow Credit Union",
+      "state": "TX",
+      "date": "2026-12-03",
+      "added": "2026-12-04",
+      "summary": "America's Credit Union of Dallas, Texas (about $427.6 million in assets as of June 30, 2026, per NCUA), said on December 3, 2026 that it is changing its name to Flow Credit Union, and that members will begin seeing the new name across branches, digital banking, and marketing materials on January 4, 2027; the credit union said the change is a name and brand identity update only, with no merger or change in ownership, charter, or deposit insurance.",
+      "source_url": "https://www.cuinsight.com/press-release/americas-credit-union-becomes-flow-credit-union-reaffirming-its-commitment-to-members/",
+      "fi_id": "ncua-67470",
+      "fi_name": "America's",
+      "charter_type": "cu",
+      "fi_assets_usd": 427647379,
+      "fi_assets_as_of": "2026Q2",
+      "fi_assets_date": "2026-06-30",
+      "fi_match": "name_state"
+    },
+    {
+      "id": "t516",
+      "type": "executive",
+      "institution": "BrightStar Credit Union",
+      "state": "FL",
+      "date": "2026-12-03",
+      "added": "2026-12-04",
+      "summary": "BrightStar Credit Union of Cooper City, Florida (about $1,053.5 million in assets as of June 30, 2026, per NCUA), announced on December 3, 2026 that it has appointed Rafael Guijarro as chief financial officer.",
+      "source_url": "https://www.cuinsight.com/press-release/brightstar-credit-union-appoints-rafael-guijarro-to-chief-financial-officer/",
+      "fi_id": "ncua-67347",
+      "fi_name": "Brightstar",
+      "charter_type": "cu",
+      "fi_assets_usd": 1053533026,
+      "fi_assets_as_of": "2026Q2",
+      "fi_assets_date": "2026-06-30",
+      "fi_match": "name_state"
+    },
+    {
+      "id": "t517",
+      "type": "executive",
+      "institution": "U.S. Bank (U.S. Bancorp)",
+      "state": "MN",
+      "date": "2026-12-03",
+      "added": "2026-12-04",
+      "summary": "U.S. Bank of Minneapolis, Minnesota, announced on December 3, 2026 that Shankar Arumugavelu will join the company as senior executive vice president and chief information and technology officer, succeeding Dilip Venkatachari, who is retiring; Arumugavelu begins the role on December 28, 2026, will report to chairman and CEO Gunjan Kedia, and will serve on the company's Managing Committee.",
+      "source_url": "https://www.usbank.com/about-us-bank/news-and-stories/article-library/us-bank-names-new-chief-information-and-technology-officer.html",
+      "fi_id": "fdic-6548",
+      "fi_name": "U.S. Bank National Association",
+      "charter_type": "bank",
+      "fi_assets_usd": 705554946000,
+      "fi_assets_as_of": "2026Q2",
+      "fi_assets_date": "2026-06-30",
+      "fi_match": "name_unique_out_of_state"
     }
   ]
 }
