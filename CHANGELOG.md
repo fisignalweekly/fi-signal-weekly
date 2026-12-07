@@ -2,6 +2,10 @@
 
 Production releases of the FI Signal Weekly site. Entries are dated in Eastern Time and listed newest first. Version numbers follow semantic versioning: the patch number increases for a fix, the minor number for a feature, and the major number for a breaking change.
 
+## v1.6.2 (2026-12-03, ET)
+
+Treats a row whose state field lists more than one state (for example ND / TX) as in-state when the matched institution is in one of those states, instead of labeling it out-of-state.
+
 ## v1.6.1 (2026-12-03, ET)
 
 Stops a unique out-of-state name match when a same-state bank's FDIC website matches the row's source URL domain, and uses that same-state bank instead.

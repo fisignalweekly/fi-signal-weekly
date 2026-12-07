@@ -5102,13 +5102,13 @@
       "added": "2026-11-18",
       "summary": "Heartland Credit Union (Minnesota) launched its new digital banking platform on Tuesday, Nov. 17, 2026 at 8:30 a.m. CT, combining online and mobile banking with a new “Heartland CU MN” app. The CU says Novation legacy members already use the same platform, ahead of combining the two credit unions' systems later in 2027. Some members had trouble seeing their accounts after launch; the CU said those issues were resolved on Nov. 18.",
       "source_url": "https://heartlandcu.com/digital-banking/",
-      "fi_id": "ncua-64168",
-      "fi_name": "Heartland",
+      "fi_id": "ncua-65063",
+      "fi_name": "Novation",
       "charter_type": "cu",
-      "fi_assets_usd": 172007628,
+      "fi_assets_usd": 244031960,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "name_state"
+      "fi_match": "override"
     },
     {
       "id": "t296",
@@ -5634,7 +5634,7 @@
       "fi_assets_usd": 66227555000,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "holding_company_out_of_state"
+      "fi_match": "holding_company"
     },
     {
       "id": "t327",
@@ -5651,7 +5651,7 @@
       "fi_assets_usd": 807525578,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "name_unique_out_of_state_segment2"
+      "fi_match": "name_state_segment2"
     },
     {
       "id": "t328",
@@ -5685,7 +5685,7 @@
       "fi_assets_usd": 2379288569,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "name_unique_out_of_state"
+      "fi_match": "name_state"
     },
     {
       "id": "t330",
@@ -5702,7 +5702,7 @@
       "fi_assets_usd": 6175429000,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "name_unique_out_of_state"
+      "fi_match": "name_state"
     },
     {
       "id": "t331",
@@ -5753,7 +5753,7 @@
       "fi_assets_usd": 2398504000,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "holding_company_out_of_state"
+      "fi_match": "holding_company"
     },
     {
       "id": "t334",
@@ -5770,7 +5770,7 @@
       "fi_assets_usd": 6728468000,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "holding_company_out_of_state"
+      "fi_match": "holding_company"
     },
     {
       "id": "t335",
@@ -5787,7 +5787,7 @@
       "fi_assets_usd": 9530050000,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "holding_company_out_of_state"
+      "fi_match": "holding_company"
     },
     {
       "id": "t336",
@@ -5967,7 +5967,7 @@
       "fi_assets_usd": 15033530000,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "holding_company_out_of_state"
+      "fi_match": "holding_company"
     },
     {
       "id": "t347",
@@ -5984,7 +5984,7 @@
       "fi_assets_usd": 9142999000,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "holding_company_out_of_state"
+      "fi_match": "holding_company"
     },
     {
       "id": "t348",
@@ -6001,7 +6001,7 @@
       "fi_assets_usd": 1795397000,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "holding_company_out_of_state"
+      "fi_match": "holding_company"
     },
     {
       "id": "t349",
@@ -6103,7 +6103,7 @@
       "fi_assets_usd": 2398504000,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "holding_company_out_of_state"
+      "fi_match": "holding_company"
     },
     {
       "id": "t355",
@@ -6120,7 +6120,7 @@
       "fi_assets_usd": 7714314000,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "holding_company_out_of_state"
+      "fi_match": "holding_company"
     },
     {
       "id": "t356",
@@ -6285,7 +6285,7 @@
       "fi_assets_usd": 5944186000,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "name_unique_out_of_state"
+      "fi_match": "name_state"
     },
     {
       "id": "t366",
@@ -6577,7 +6577,7 @@
       "fi_assets_usd": 29622756789,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "name_unique_out_of_state_segment2"
+      "fi_match": "override"
     },
     {
       "id": "t384",
@@ -6604,7 +6604,7 @@
       "fi_assets_usd": 1178764000,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "holding_company_out_of_state"
+      "fi_match": "holding_company"
     },
     {
       "id": "t386",
@@ -6655,7 +6655,7 @@
       "fi_assets_usd": 107137000,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "name_unique_out_of_state"
+      "fi_match": "name_state"
     },
     {
       "id": "t389",
@@ -6672,7 +6672,7 @@
       "fi_assets_usd": 247143000,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "name_unique_out_of_state"
+      "fi_match": "name_state"
     },
     {
       "id": "t390",
@@ -6808,7 +6808,7 @@
       "fi_assets_usd": 15033530000,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "holding_company_out_of_state"
+      "fi_match": "holding_company"
     },
     {
       "id": "t398",
@@ -6825,7 +6825,7 @@
       "fi_assets_usd": 27577403000,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "name_unique_out_of_state"
+      "fi_match": "name_state"
     },
     {
       "id": "t399",
@@ -6842,7 +6842,7 @@
       "fi_assets_usd": 679380000,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "name_unique_out_of_state"
+      "fi_match": "name_state"
     },
     {
       "id": "t400",
@@ -7170,13 +7170,13 @@
       "source_url": "https://www.creditunion1.org/about/mergers/great-lakes/",
       "backfill": true,
       "added": "2026-04-14",
-      "fi_id": "ncua-60238",
-      "fi_name": "Great Lakes",
+      "fi_id": "ncua-68727",
+      "fi_name": "Credit Union 1",
       "charter_type": "cu",
-      "fi_assets_usd": 1432043991,
+      "fi_assets_usd": 2869898466,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "name_unique_out_of_state"
+      "fi_match": "override"
     },
     {
       "id": "t419",
@@ -7463,7 +7463,7 @@
       "fi_assets_usd": 4437045000,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "holding_company_out_of_state"
+      "fi_match": "holding_company"
     },
     {
       "id": "t435",
@@ -7480,7 +7480,7 @@
       "fi_assets_usd": 107137000,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "name_unique_out_of_state"
+      "fi_match": "name_state"
     },
     {
       "id": "t436",
@@ -7497,7 +7497,7 @@
       "fi_assets_usd": 1174965000,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "holding_company_out_of_state"
+      "fi_match": "holding_company"
     },
     {
       "id": "t437",
@@ -7514,7 +7514,7 @@
       "fi_assets_usd": 34201445000,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "holding_company_out_of_state"
+      "fi_match": "holding_company"
     },
     {
       "id": "t438",
@@ -7818,7 +7818,7 @@
       "fi_assets_usd": 2408657733,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "name_unique_out_of_state"
+      "fi_match": "name_state"
     },
     {
       "id": "t455",
@@ -7835,7 +7835,7 @@
       "fi_assets_usd": 236317000000,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "name_unique_out_of_state"
+      "fi_match": "name_state"
     },
     {
       "id": "t456",
@@ -7852,7 +7852,7 @@
       "fi_assets_usd": 4247213730,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "name_unique_out_of_state"
+      "fi_match": "name_state"
     },
     {
       "id": "t457",
@@ -7869,7 +7869,7 @@
       "fi_assets_usd": 2015070000,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "holding_company_out_of_state"
+      "fi_match": "holding_company"
     }
   ]
 }
