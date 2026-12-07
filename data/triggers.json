@@ -5102,13 +5102,13 @@
       "added": "2026-11-18",
       "summary": "Heartland Credit Union (Minnesota) launched its new digital banking platform on Tuesday, Nov. 17, 2026 at 8:30 a.m. CT, combining online and mobile banking with a new “Heartland CU MN” app. The CU says Novation legacy members already use the same platform, ahead of combining the two credit unions' systems later in 2027. Some members had trouble seeing their accounts after launch; the CU said those issues were resolved on Nov. 18.",
       "source_url": "https://heartlandcu.com/digital-banking/",
-      "fi_id": "ncua-64168",
-      "fi_name": "Heartland",
+      "fi_id": "ncua-65063",
+      "fi_name": "Novation",
       "charter_type": "cu",
-      "fi_assets_usd": 172007628,
+      "fi_assets_usd": 244031960,
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
-      "fi_match": "name_state"
+      "fi_match": "override"
     },
     {
       "id": "t296",
