@@ -11,7 +11,9 @@ named. Inside that segment, a parenthetical "(…)" names the bank behind a hold
 both are tried.
 
 Match order (first hit wins):
-  1. data/institution_overrides.csv (trigger_id -> fi_id, or fi_id "none" to force no match)
+  1. data/institution_overrides.csv (trigger_id -> fi_id, or fi_id "none" to force no match).
+     An optional last column, fi_name, sets that row's displayed fi_name when the regulator
+     record still lists a previous name. Rows without the column are unchanged.
   2. an FDIC CERT / NCUA charter number recorded in the row's assets_note, if that record's name fits the
      main institution
   3. normalized exact name (or NCUA trade name, or FDIC holding-company name) in the row's state;
@@ -116,12 +118,50 @@ def load():
         trig = json.load(open(TRIG))
     except (OSError, ValueError, KeyError) as e:
         sys.exit(f"ERROR: {e}") or 1
-    ovr = {}
-    if os.path.exists(OVR):
-        for r in csv.DictReader(open(OVR, newline="")):
-            if r.get("trigger_id", "").strip() and not r["trigger_id"].startswith("#"):
-                ovr[r["trigger_id"].strip()] = r["fi_id"].strip()
-    return inst, trig, ovr
+    ovr, names = load_overrides(OVR)
+    return inst, trig, ovr, names
+
+
+def load_overrides(path=OVR):
+    """Parse institution_overrides.csv: trigger_id -> fi_id, and optional display names.
+
+    fi_name is an optional last column, so existing trigger_id,fi_id,note files and
+    rows keep working. A name here sets the row's fi_name; it does not rename the
+    institution record or its /fi/ page.
+    """
+    ovr, names = {}, {}
+    if not os.path.exists(path):
+        return ovr, names
+    with open(path, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            tid = (r.get("trigger_id") or "").strip()
+            if not tid or tid.startswith("#"):
+                continue
+            ovr[tid] = (r.get("fi_id") or "").strip()
+            name = (r.get("fi_name") or "").strip()
+            if name:
+                names[tid] = name
+    return ovr, names
+
+
+def display_name(rec, rid, names=None):
+    """Displayed FI name for a linked row: override fi_name, else the regulator record."""
+    if names and names.get(rid):
+        return names[rid]
+    return rec["name"]
+
+
+def linked_fields(rec, how, rid, names=None):
+    """Fields written onto a matched triggers.json row."""
+    return {
+        "fi_id": rec["id"],
+        "fi_name": display_name(rec, rid, names),
+        "charter_type": rec["charter_type"],
+        "fi_assets_usd": rec["total_assets"] if rec["total_assets"] != "" else None,
+        "fi_assets_as_of": rec["assets_as_of"] or None,
+        "fi_assets_date": rec["assets_report_date"] or None,
+        "fi_match": how,
+    }
 
 
 def build_index(inst):
@@ -230,7 +270,7 @@ def main():
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
-    inst, trig, ovr = load()
+    inst, trig, ovr, names = load()
     idx = build_index(inst)
     before = json.dumps(trig, ensure_ascii=False, indent=2)
     stats, unmatched = {}, []
@@ -240,10 +280,9 @@ def main():
             row.pop(f, None)
         stats[how] = stats.get(how, 0) + 1
         if rec:
-            row.update({"fi_id": rec["id"], "fi_name": rec["name"], "charter_type": rec["charter_type"],
-                        "fi_assets_usd": rec["total_assets"] if rec["total_assets"] != "" else None,
-                        "fi_assets_as_of": rec["assets_as_of"] or None, "fi_assets_date": rec["assets_report_date"] or None,
-                        "fi_match": how})
+            # A fi_name override applies only to a successful override match, so a
+            # fallback name-match cannot pick up a name meant for a different fi_id.
+            row.update(linked_fields(rec, how, row["id"], names if how == "override" else None))
         else:
             unmatched.append(row)
         if a.report:
