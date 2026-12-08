@@ -90,11 +90,13 @@
   <url><loc>https://fisignalweekly.com/fi/ca/calprivate-bank/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/ca/commonwealth-central-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/ca/dow-great-western-cu/</loc></url>
+  <url><loc>https://fisignalweekly.com/fi/ca/financial-partners-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/ca/first-u-s-community-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/ca/five-star-bank/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/ca/hatch-bank/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/ca/mission-valley-bank/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/ca/ontario-public-employees-cu/</loc></url>
+  <url><loc>https://fisignalweekly.com/fi/ca/pacific-coast-bankers-bank/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/ca/partners-bank-of-california/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/ca/pinnacle-bank/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/ca/plumas-bank/</loc></url>
@@ -124,6 +126,7 @@
   <url><loc>https://fisignalweekly.com/fi/dc/city-first-bank-national-association/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/de/pnc-bank-national-association/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/de/td-bank-national-association/</loc></url>
+  <url><loc>https://fisignalweekly.com/fi/de/wilmington-savings-fund-society-fsb/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/fl/achieva-credit-union/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/fl/bankunited-national-association/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/fl/brightstar-cu/</loc></url>
@@ -148,6 +151,7 @@
   <url><loc>https://fisignalweekly.com/fi/ga/lge-community-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/ga/on-the-grid-financial-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/ga/peach-state-cu/</loc></url>
+  <url><loc>https://fisignalweekly.com/fi/ga/southeastern-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/ga/touchmark-national-bank/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/hi/first-hawaiian-bank/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/hi/maui-county-cu/</loc></url>
@@ -171,6 +175,7 @@
   <url><loc>https://fisignalweekly.com/fi/il/credit-union-1-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/il/first-bankers-trust-company-national-association/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/il/first-mid-bank-and-trust-national-association/</loc></url>
+  <url><loc>https://fisignalweekly.com/fi/il/frederick-community-bank-the/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/il/great-lakes-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/il/healthcare-associates-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/il/heartland-bank-and-trust-company/</loc></url>
@@ -208,12 +213,15 @@
   <url><loc>https://fisignalweekly.com/fi/ks/nbkc-bank/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/ks/salina-interparochial-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/ks/the-baxter-state-bank/</loc></url>
+  <url><loc>https://fisignalweekly.com/fi/ks/the-bennington-state-bank/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/ks/united-bank-and-trust/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/ky/ashland-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/ky/bluegrass-community-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/ky/stock-yards-bank-and-trust-company/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/la/campus-cu/</loc></url>
+  <url><loc>https://fisignalweekly.com/fi/la/catalyst-bank/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/la/fifth-district-savings-bank/</loc></url>
+  <url><loc>https://fisignalweekly.com/fi/la/gibsland-bank-and-trust-company/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/la/home-bank-national-association/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/la/investar-bank-national-association/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/la/neighbors-cu/</loc></url>
@@ -247,6 +255,7 @@
   <url><loc>https://fisignalweekly.com/fi/me/central-maine-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/me/cport-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/me/midcoast-cu/</loc></url>
+  <url><loc>https://fisignalweekly.com/fi/me/new-dimensions-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/me/seaboard-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/me/sebasticook-valley-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/me/the-camden-national-bank/</loc></url>
@@ -338,6 +347,7 @@
   <url><loc>https://fisignalweekly.com/fi/nm/citizens-bank-of-las-cruces/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/nm/first-new-mexico-bank-of-silver-city/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/nm/inbank/</loc></url>
+  <url><loc>https://fisignalweekly.com/fi/nm/sunward-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/nv/gbank/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/nv/greater-nevada-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/nv/lexicon-bank/</loc></url>
@@ -349,6 +359,7 @@
   <url><loc>https://fisignalweekly.com/fi/ny/arrow-bank-national-association/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/ny/bank-of-greene/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/ny/beginnings-cu/</loc></url>
+  <url><loc>https://fisignalweekly.com/fi/ny/community-bank-national-association/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/ny/dime-commercial-bank/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/ny/dunlop-employees-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/ny/esquire-bank-national-association/</loc></url>
@@ -389,6 +400,8 @@
   <url><loc>https://fisignalweekly.com/fi/ok/westreet-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/or/columbia-bank/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/or/mid-oregon-cu/</loc></url>
+  <url><loc>https://fisignalweekly.com/fi/or/onpoint-community-cu/</loc></url>
+  <url><loc>https://fisignalweekly.com/fi/or/oregon-community-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/or/point-west-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/or/sage-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/or/willamette-valley-bank/</loc></url>
@@ -414,6 +427,7 @@
   <url><loc>https://fisignalweekly.com/fi/ri/rhode-island-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/ri/the-peoples-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/sc/allsouth-cu/</loc></url>
+  <url><loc>https://fisignalweekly.com/fi/sc/coastal-carolina-national-bank/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/sc/first-community-bank/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/sc/mtc-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/sc/oconee-federal-savings-and-loan-association/</loc></url>
@@ -450,6 +464,7 @@
   <url><loc>https://fisignalweekly.com/fi/tx/lone-star-bank/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/tx/plains-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/tx/plains-state-bank/</loc></url>
+  <url><loc>https://fisignalweekly.com/fi/tx/prosperity-bank/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/tx/smart-financial-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/tx/southern-star-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/tx/texas-dow-employees-cu/</loc></url>
@@ -473,9 +488,11 @@
   <url><loc>https://fisignalweekly.com/fi/va/blue-eagle-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/va/chartway-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/va/commonwealth-one-cu/</loc></url>
+  <url><loc>https://fisignalweekly.com/fi/va/dominion-energy-credit-union/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/va/farmers-and-merchants-bank/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/va/first-community-bank/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/va/john-marshall-bank/</loc></url>
+  <url><loc>https://fisignalweekly.com/fi/va/langley-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/va/old-dominion-national-bank/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/va/summit-hampton-roads-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/vt/eastrise-cu/</loc></url>
@@ -496,6 +513,7 @@
   <url><loc>https://fisignalweekly.com/fi/wa/qualstar-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/wa/snocope-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/wa/sound-cu/</loc></url>
+  <url><loc>https://fisignalweekly.com/fi/wa/spokane-teachers-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/wa/state-bank-northwest/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/wa/tapco-cu/</loc></url>
   <url><loc>https://fisignalweekly.com/fi/wa/wafd-bank/</loc></url>
