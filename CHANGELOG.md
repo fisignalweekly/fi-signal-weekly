@@ -4,7 +4,7 @@ Production releases of the FI Signal Weekly site. Entries are dated in Eastern T
 
 ## v1.7.0 (2026-12-08, ET)
 
-Adds an Issues section with a page for each sent Friday issue and an index of all issues. Bank and credit union names in an issue link to their directory pages, tables turn into cards on phones, and each issue ends with the signup form. Issues is in the header menu and every footer, and the archive address now goes to the Issues index.
+Adds an Issues section with a page for each sent Friday issue and an index of all issues. Bank and credit union names in an issue link to their directory pages, tables turn into cards on phones, each issue has an "In this issue" list of its sections, and each issue ends with the signup form. Issues is in the header menu and every footer, and the archive address now goes to the Issues index.
 
 ## v1.6.4 (2026-12-03, ET)
 

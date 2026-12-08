@@ -98,6 +98,33 @@ for rel, page in files.items():
     for u in UNLISTED_PAGES:
         assert not re.search(r'(href|src)="(https://fisignalweekly\.com)?' + re.escape(u), page), f"{u} linked from {rel}"
 
+# jump list (spec 13 3a, check 17)
+import html as H
+toc = lambda page: re.search(r'<nav class="issue-toc" aria-label="In this issue">(.*?)</nav>', page, re.S)
+for page, n in ((n13, 5), (n20, 3)):
+    m = toc(page)
+    assert m, "jump list missing"
+    rows = re.findall(r'<li><a href="#([^"]+)"><span class="nm">(.*?)</span></a></li>', m.group(1))
+    assert len(rows) == n, len(rows)
+    assert page.index('<h1>') < page.index('class="issue-toc"') < page.index('<div class="issue-body">')
+    body = page.split('<div class="issue-body">', 1)[1]
+    body = body[:body.index('\n</div>\n')]
+    h2s = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', body, re.S)
+    assert [i for i, _ in rows] == [i for i, _ in h2s], (rows, h2s)
+    assert [t for _, t in rows] == [re.sub(r"<[^>]+>", "", t) for _, t in h2s], "heading text must be verbatim"
+    ids = re.findall(r'\sid="([^"]+)"', page)
+    assert len(ids) == len(set(ids)), "duplicate ids"
+    for i in ids:
+        assert re.fullmatch(r"[a-z0-9-]+", i), i
+
+# ids: stable across rebuilds, -2 on collision, nav omitted under 3 h2s
+r1 = B.render_body("<h2>What to watch</h2><h2>What to watch!</h2><h2>Café &amp; Co.</h2>", {})[0]
+r2 = B.render_body("<h2>What to watch</h2><h2>What to watch!</h2><h2>Café &amp; Co.</h2>", {})[0]
+assert r1 == r2
+assert re.findall(r'<h2 id="([^"]+)"', r1) == ["s-what-to-watch", "s-what-to-watch-2", "s-cafe-co"], r1
+assert B.toc_html([("a", "A"), ("b", "B")]) == ""
+assert B.toc_html([("a", "A"), ("b", "B"), ("c", "C")]).count("<li>") == 3
+
 # states: empty manifest, missing source file
 tmp = tempfile.mkdtemp()
 try:

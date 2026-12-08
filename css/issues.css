@@ -44,3 +44,22 @@
   .issue-body h2{font-size:20px}
 }
 @media(min-width:1024px){.issues h1,.issue-page h1{font-size:var(--fs-3xl)}}
+/* QA #77 item 1: Institution link hit area in stacked cards (under 600px) */
+@media(max-width:599px){
+  .issue-body td[data-label="Institution"] a{display:inline-flex;align-items:center;min-height:var(--tap)}
+}
+/* QA #77 item 2: table tap rule from 600px up, issue tables only */
+@media(min-width:600px){
+  .issue-body td{padding:0 8px}
+  .issue-body td a{display:inline-flex;align-items:center;min-height:var(--tap)}
+  .issue-body td[data-label="#"] a,.issue-body td[data-label="Source"] a,.issue-body td[data-label="Rank"] a{min-width:var(--tap);justify-content:center}
+}
+/* Spec 13 3a: "In this issue" jump list */
+.issue-toc{margin:0 0 var(--sp-6);max-width:60ch}
+.issue-toc-label{font-size:var(--fs-sm);font-weight:600;color:var(--muted);margin:0 0 var(--sp-2)}
+.issue-toc .fi-list{border-radius:8px}
+.issue-toc .fi-list a{grid-template-columns:1fr;min-height:var(--tap)}
+.issue-toc .fi-list .nm{font-size:var(--fs-base);font-weight:400}
+/* Jump targets: the site already offsets anchors by the sticky header + 8px via html scroll-padding-top
+   (0 + 8px in short landscape, where the header isn't sticky), so the h2s add no second offset. */
+.issue-body h2{scroll-margin-top:0}

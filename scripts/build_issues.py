@@ -16,6 +16,8 @@ only when the name matches exactly one institution in data/institutions.json.
 from __future__ import annotations
 
 import argparse
+import unicodedata
+import unicodedata
 import hashlib
 import html
 import json
@@ -335,10 +337,46 @@ def render_body(src, idx):
     stats = {"labels": 0, "links": [], "ambiguous": 0, "nomatch": 0, "repeat": 0}
     walk_link(root, idx, set(), stats)
     label_tables(root)
+    headings = add_heading_ids(root)
+    stats["headings"] = [(hid, re.sub(r"\s+", " ", text_of(h)).strip()) for hid, h in headings]
     out = serialize(root)
     out = re.sub(r"\n{3,}", "\n\n", out).strip() + "\n"
     return out, stats
 
+
+
+# ---------------------------------------------------------------- in-issue jump list
+def heading_slug(text):
+    t = unicodedata.normalize("NFKD", html.unescape(text)).encode("ascii", "ignore").decode("ascii")
+    return "s-" + (re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-") or "section")
+
+
+def add_heading_ids(root):
+    """Give each body h2 a stable id, 's-' + slug of its text ('-2' on collision). Returns [(id, text)]."""
+    out, used = [], {}
+
+    def walk(n):
+        if isinstance(n, str):
+            return
+        if n.tag == "h2":
+            text = re.sub(r"\s+", " ", text_of(n)).strip()
+            base = heading_slug(text)
+            used[base] = used.get(base, 0) + 1
+            hid = base if used[base] == 1 else f"{base}-{used[base]}"
+            n.attrs = [(k, v) for k, v in n.attrs if k != "id"] + [("id", hid)]
+            out.append((hid, n))
+        for c in n.children:
+            walk(c)
+    walk(root)
+    return out
+
+
+def toc_html(headings):
+    if len(headings) < 3:
+        return ""
+    rows = "".join(f'<li><a href="#{hid}"><span class="nm">{e(t)}</span></a></li>\n' for hid, t in headings)
+    return ('<nav class="issue-toc" aria-label="In this issue">\n<p class="issue-toc-label">In this issue</p>\n'
+            f'<ul class="fi-list">\n{rows}</ul>\n</nav>\n')
 
 # ---------------------------------------------------------------- page shell
 def fmt_date(d):
@@ -434,6 +472,7 @@ def build(root=ROOT):
         if not src.strip():
             raise BuildError(f"issue {x['date']}: source file {x['file']} is empty")
         body, stats = render_body(src, idx)
+        toc = toc_html(stats["headings"])
         report[x["date"]] = stats
         newer = pub[i - 1] if i > 0 else None
         older = pub[i + 1] if i + 1 < len(pub) else None
@@ -447,7 +486,7 @@ def build(root=ROOT):
             nav += "</nav>\n"
         art = (f'<article class="issue-page">\n<nav class="crumbs" aria-label="Breadcrumb"><a href="/issues/">All issues</a></nav>\n'
                f'<p class="issue-date"><time datetime="{x["date"]}">{fmt_date(x["date"])}</time></p>\n'
-               f'<h1>{e(x["subject"])}</h1>\n<div class="issue-body">\n{body}</div>\n{nav}{SUBSCRIBE_BLOCK}\n</article>')
+               f'<h1>{e(x["subject"])}</h1>\n{toc}<div class="issue-body">\n{body}</div>\n{nav}{SUBSCRIBE_BLOCK}\n</article>')
         path = f"/issues/{x['date']}/"
         files[f"{OUT}/{x['date']}/index.html"] = shell(f"{x['subject']} — FI Signal Weekly", x.get("preview", ""), path, art, v, "article")
     if pub:
