@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "rows": [
     {
       "type": "merger",
@@ -10023,6 +10023,23 @@
       "fi_assets_as_of": "2026Q2",
       "fi_assets_date": "2026-06-30",
       "fi_match": "name_unique_out_of_state"
+    },
+    {
+      "id": "t582",
+      "type": "executive",
+      "institution": "Qualstar Credit Union",
+      "state": "WA",
+      "date": "2026-12-07",
+      "added": "2026-12-08",
+      "summary": "Qualstar Credit Union of Bothell, Washington (about $939.3 million in assets as of June 30, 2026, per NCUA) announced on December 7, 2026 that Chief Executive Officer Mike Elfstrom will retire at the end of 2026, and that the board has named Executive Vice President Michael Bishop as his successor; Bishop will become CEO on January 1, 2027.",
+      "source_url": "https://www.cuinsight.com/press-release/qualstar-credit-union-ceo-mike-elfstrom-to-retire-after-34-years-michael-bishop-named-successor/",
+      "fi_id": "ncua-68223",
+      "fi_name": "Qualstar",
+      "charter_type": "cu",
+      "fi_assets_usd": 939346207,
+      "fi_assets_as_of": "2026Q2",
+      "fi_assets_date": "2026-06-30",
+      "fi_match": "name_state"
     }
   ]
 }

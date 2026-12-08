@@ -1596,7 +1596,7 @@
 ["PA","atlantic-community-bankers-bank","Atlantic Community Bankers Bank","Camp Hill",0,942,0,""],
 ["MS","fnb-oxford-bank","FNB Oxford Bank","Oxford",0,940,1,""],
 ["VA","bank-of-botetourt","Bank of Botetourt","Buchanan",0,939,0,""],
-["WA","qualstar-cu","Qualstar","Bothell",1,939,0,""],
+["WA","qualstar-cu","Qualstar","Bothell",1,939,1,"Qualstar Credit Union"],
 ["MN","united-prairie-bank","United Prairie Bank","Mountain Lake",0,939,1,""],
 ["OK","security-bank","Security Bank","Tulsa",0,939,0,""],
 ["IN","hoosier-hills-cu","Hoosier Hills","Bedford",1,938,1,"Hoosier Hills Insurance Agency Hoosier Hills Investment Martin County Co-Op Credit Union"],
