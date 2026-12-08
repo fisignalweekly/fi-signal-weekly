@@ -1,0 +1,46 @@
+/* Issues index and issue pages. Subscribe block rules live in fi-v2.css; header-fit rules in style.css. */
+.issues,.issue-page{padding-top:var(--sp-4);padding-bottom:var(--sp-8)}
+.issues h1,.issue-page h1{font-size:var(--fs-xl);line-height:var(--lh-tight);margin:var(--sp-2) 0 var(--sp-4);font-weight:800;text-wrap:balance;overflow-wrap:anywhere}
+.issues .fi-list a{grid-template-columns:1fr;padding:12px 14px;gap:2px 10px}
+.issues .fi-list .sub{font-size:var(--fs-sm)}
+.issues-empty{color:var(--muted)}
+.issues .fi-list .nm{font-size:var(--fs-base);line-height:1.35}
+.issue-page .crumbs{margin:0 0 var(--sp-2)}
+.issue-page .crumbs a{display:inline-flex;align-items:center;min-height:var(--tap);color:var(--brand)}
+.issue-date{font-size:var(--fs-sm);color:var(--muted);margin:0}
+.issue-body{max-width:65ch;font-size:var(--fs-base);line-height:var(--lh-body)}
+.issue-body h2{font-size:18px;line-height:1.3;margin:var(--sp-8) 0 var(--sp-3)}
+.issue-body p{margin:0 0 var(--sp-3)}
+.issue-body ul,.issue-body ol{padding-left:1.25em;margin:0 0 var(--sp-4)}
+.issue-body li{margin:0 0 var(--sp-3)}
+.issue-body li p{margin:0}
+.issue-body a{color:var(--brand);text-decoration:underline;text-underline-offset:2px}
+.issue-body a.fi-link{font-weight:700}
+/* tables: real table from 600px up */
+.issue-table{margin:0 0 var(--sp-4)}
+.issue-body table{width:100%;border-collapse:collapse;font-size:var(--fs-sm);line-height:1.45}
+.issue-body th,.issue-body td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.issue-body th{background:var(--chip);font-weight:700}
+/* tables: stacked cards under 600px */
+@media(max-width:599px){
+  .issue-table{max-width:none}
+  .issue-body table,.issue-body tbody{display:block;border:0}
+  .issue-body thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .issue-body tbody tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 14px;margin:0 0 var(--sp-3);box-shadow:var(--shadow-1)}
+  .issue-body td{display:grid;grid-template-columns:minmax(0,96px) minmax(0,1fr);gap:0 10px;border:0;padding:4px 0;font-size:var(--fs-base)}
+  .issue-body td::before{content:attr(data-label);font-size:var(--fs-sm);color:var(--muted);font-weight:600}
+  .issue-body td[data-label="Institution"]{display:block;font-weight:700;font-size:var(--fs-md);padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+  .issue-body td[data-label="Institution"]::before{display:none}
+  /* standalone cell links (Source, Rank) get a 44px hit area */
+  .issue-body td[data-label="Source"] a,.issue-body td[data-label="Rank"] a{display:inline-flex;align-items:center;min-height:var(--tap);min-width:var(--tap)}
+  .issue-body td[data-label="Source"],.issue-body td[data-label="Rank"]{align-items:center}
+}
+.issue-nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--sp-2) var(--sp-4);margin:var(--sp-8) 0 0;padding-top:var(--sp-4);border-top:1px solid var(--line);max-width:65ch}
+.issue-nav a{display:inline-flex;flex-direction:column;justify-content:center;min-height:var(--tap);color:var(--brand);text-decoration:none;font-weight:600}
+.issue-nav a .lbl{font-size:var(--fs-sm);color:var(--muted);font-weight:600}
+.issue-nav a.next{text-align:right;margin-left:auto}
+@media(min-width:820px){
+  .issues h1,.issue-page h1{font-size:var(--fs-2xl)}
+  .issue-body h2{font-size:20px}
+}
+@media(min-width:1024px){.issues h1,.issue-page h1{font-size:var(--fs-3xl)}}

@@ -864,3 +864,7 @@ footer a{display:inline-flex;align-items:center;min-height:var(--tap);padding:0 
 @media(min-width:1024px){
   .vc-hero h1{font-size:2.25rem}
 }
+
+/* Header fit with the Issues link (spec 13): tighter link padding 600-659, X stays an icon 820-899 */
+@media(min-width:820px) and (max-width:899px){header.site nav a.follow-x{width:var(--tap);padding:0}header.site nav a.follow-x .fx-text{display:none}header.site nav a.follow-x .x-icon{width:20px;height:20px}}
+@media(min-width:600px) and (max-width:659px){header.site nav a{padding:0 2px}}

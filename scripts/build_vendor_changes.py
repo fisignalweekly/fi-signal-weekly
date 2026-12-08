@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from unlisted import is_unlisted          # never link an unlisted page
 from build_directory import STATES, CF_BEACON
 
-CACHE = "20261121vendor"
+CACHE = "20261208issues"
 SHOW_FIRST = 6      # rows shown per group before "Show N more"
 SHOW_ALL_UPTO = 8   # a group this small is never collapsed ("Show 2 more" helps nobody)
 
@@ -188,7 +188,7 @@ def write_html(entries):
 </head><body>
 <header class="site"><div class="wrap">
   <a class="logo" href="/"><img class="mark" src="/img/mark-64.png" width="32" height="32" alt="">FI Signal <span>Weekly</span></a>
-  <nav><a href="/#board">Board</a><a class="nav-opt" href="/#sponsor">Sponsor</a><a class="nav-dir" href="/fi/">Directory</a><a class="nav-opt" href="/about.html">About</a><a class="follow-x" href="https://x.com/FISignalWeekly" target="_blank" rel="noopener" aria-label="Follow @FISignalWeekly on X"><svg class="x-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span class="fx-text">Follow @FISignalWeekly</span></a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Menu" hidden><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></nav>
+  <nav><a href="/#board">Board</a><a class="nav-opt" href="/#sponsor">Sponsor</a><a class="nav-dir" href="/fi/">Directory</a><a class="nav-opt" href="/issues/">Issues</a><a class="nav-opt" href="/about.html">About</a><a class="follow-x" href="https://x.com/FISignalWeekly" target="_blank" rel="noopener" aria-label="Follow @FISignalWeekly on X"><svg class="x-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span class="fx-text">Follow @FISignalWeekly</span></a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Menu" hidden><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></nav>
 </div></header>
 <main class="wrap vc">
   <header class="vc-hero">
@@ -198,7 +198,7 @@ def write_html(entries):
   {render_toc(entries)}
   {articles}
 </main>
-<footer><div class="wrap">FI Signal Weekly · Login-page scan evidence and public vendor notices only. Verify before acting. Not affiliated with any regulator or vendor. · <a href="/">Board</a> · <a href="/fi/">Directory</a> · <a href="/vendor-changes/" aria-current="page">Vendor changes</a> · <a href="/about.html">About</a> · <a href="/#subscribe">Friday digest</a> · <a class="follow-x" href="https://x.com/FISignalWeekly" target="_blank" rel="noopener">Follow @FISignalWeekly</a></div></footer>
+<footer><div class="wrap">FI Signal Weekly · Login-page scan evidence and public vendor notices only. Verify before acting. Not affiliated with any regulator or vendor. · <a href="/">Board</a> · <a href="/fi/">Directory</a> · <a href="/issues/">Issues</a> · <a href="/vendor-changes/" aria-current="page">Vendor changes</a> · <a href="/about.html">About</a> · <a href="/#subscribe">Friday digest</a> · <a class="follow-x" href="https://x.com/FISignalWeekly" target="_blank" rel="noopener">Follow @FISignalWeekly</a></div></footer>
 <script src="/js/nav.js?v=20261119nav" defer></script>
 <script src="/js/vendor.js?v={CACHE}" defer></script>
 {CF_BEACON}</body></html>

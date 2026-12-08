@@ -2,6 +2,10 @@
 
 Production releases of the FI Signal Weekly site. Entries are dated in Eastern Time and listed newest first. Version numbers follow semantic versioning: the patch number increases for a fix, the minor number for a feature, and the major number for a breaking change.
 
+## v1.7.0 (2026-12-08, ET)
+
+Adds an Issues section with a page for each sent Friday issue and an index of all issues. Bank and credit union names in an issue link to their directory pages, tables turn into cards on phones, and each issue ends with the signup form. Issues is in the header menu and every footer, and the archive address now goes to the Issues index.
+
 ## v1.6.4 (2026-12-03, ET)
 
 The newsletter archive address now sends visitors to the existing issue archive instead of a not-found page

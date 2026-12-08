@@ -42,6 +42,12 @@ TIERS = [("lt500m", "Under $500M", 0, 5e8), ("500m-1b", "$500M–$1B", 5e8, 1e9)
 # Never add pages from scripts/unlisted.py UNLISTED_PAGES here (/whats-new/, /roadmap/, /territory/, /r/...):
 # they stay live but out of sitemap.xml, and validate.py fails if one is listed.
 STATIC_PAGES = ("/vendor-changes/",)
+
+
+def issue_pages(root):
+    """/issues/ and each published issue from data/issues.json (scripts/build_issues.py writes the pages)."""
+    from build_issues import published_paths
+    return published_paths(root)
 CF_BEACON = """<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ffe394f0466d4ff8866c7bbfd8d53eb2"}'></script>
 """
 TIER_LIST_MAX = 1500   # tiers bigger than this list the largest TIER_TOP plus everything with signals, then link to search
@@ -184,9 +190,36 @@ def page(title, desc, path, body, noindex=False, extra_head="", scripts=""):
 <main class="wrap">
 {body}
 </main>
-<footer><div class="wrap">FI Signal Weekly · Institution data from FDIC BankFind and NCUA call reports; signals from public sources. Verify before acting. Not affiliated with any regulator or vendor. · <a href="/">Board</a> · <a href="/fi/">Directory</a> · <a href="/about.html">About</a> · <a href="/#subscribe">Friday digest</a> · <a class="follow-x" href="https://x.com/FISignalWeekly" target="_blank" rel="noopener">Follow @FISignalWeekly</a></div></footer>
+<footer><div class="wrap">FI Signal Weekly · Institution data from FDIC BankFind and NCUA call reports; signals from public sources. Verify before acting. Not affiliated with any regulator or vendor. · <a href="/">Board</a> · <a href="/fi/">Directory</a> · <a href="/issues/">Issues</a> · <a href="/about.html">About</a> · <a href="/#subscribe">Friday digest</a> · <a class="follow-x" href="https://x.com/FISignalWeekly" target="_blank" rel="noopener">Follow @FISignalWeekly</a></div></footer>
 {scripts}{CF_BEACON}</body></html>
 """
+
+
+def assign_paths(inst):
+    """Set x["_path"] and x["_slug"] for every institution (also used by build_issues.py)."""
+    # slugs: name, then name-city, then name-city-<number>, unique within a state
+    groups = defaultdict(list)
+    for x in inst:
+        base = slugify(x["name"])
+        # NCUA names drop "Credit Union" ("Chartway"); add "-cu" so the path says what it is
+        if x["charter_type"] == "cu" and not re.search(r"(^|-)(cu|fcu|credit-union|federal-credit-union)$", base):
+            base += "-cu"
+        groups[(x["state"].lower(), base)].append(x)
+    used = {k for k, xs in groups.items() if len(xs) == 1}
+    for (st, base), xs in sorted(groups.items()):
+        cities = defaultdict(int)
+        for x in xs:
+            cities[slugify(x["city"])] += 1
+        for x in xs:
+            if len(xs) == 1:
+                s = base
+            else:
+                s = f"{base}-{slugify(x['city'])}"
+                if cities[slugify(x["city"])] > 1 or (st, s) in used:
+                    s = f"{s}-{x['id'].split('-')[1]}"
+                used.add((st, s))
+            x["_path"] = f"/fi/{st}/{s}/"
+            x["_slug"] = s
 
 
 def crumbs(items):
@@ -335,31 +368,10 @@ def build(files):
     strategy = S.load_strategy(ROOT)  # data/strategic_priorities.csv: published (fact-checked) rows only
     board_by_url = {(r["fi_id"], r["source_url"]): r["id"] for r in trig["rows"] if r.get("fi_id")}
 
-    # slugs: name, then name-city, then name-city-<number>, unique within a state
-    groups = defaultdict(list)
+    assign_paths(inst)
     for x in inst:
-        base = slugify(x["name"])
-        # NCUA names drop "Credit Union" ("Chartway"); add "-cu" so the path says what it is
-        if x["charter_type"] == "cu" and not re.search(r"(^|-)(cu|fcu|credit-union|federal-credit-union)$", base):
-            base += "-cu"
-        groups[(x["state"].lower(), base)].append(x)
-    used = {k for k, xs in groups.items() if len(xs) == 1}
-    for (st, base), xs in sorted(groups.items()):
-        cities = defaultdict(int)
-        for x in xs:
-            cities[slugify(x["city"])] += 1
-        for x in xs:
-            if len(xs) == 1:
-                s = base
-            else:
-                s = f"{base}-{slugify(x['city'])}"
-                if cities[slugify(x["city"])] > 1 or (st, s) in used:
-                    s = f"{s}-{x['id'].split('-')[1]}"
-                used.add((st, s))
-            x["_path"] = f"/fi/{st}/{s}/"
-            x["_slug"] = s
-            x["_n"] = sum(1 for r in sigs.get(x["id"], []) if is_board_row(r))  # board signals: drive indexing, sitemap, counts
-            x["_tier"] = tier_of(x["total_assets"])
+        x["_n"] = sum(1 for r in sigs.get(x["id"], []) if is_board_row(r))  # board signals: drive indexing, sitemap, counts
+        x["_tier"] = tier_of(x["total_assets"])
     by_assets = lambda x: (-(x["total_assets"] if x["total_assets"] != "" else -1), x["name"])
     tier_name = dict((t[0], t[1]) for t in TIERS)
 
@@ -599,7 +611,7 @@ def build(files):
     files["fi/linked.json"] = json.dumps({x["id"]: x["_path"] for x in inst if x["_n"]}, ensure_ascii=False, indent=0, sort_keys=True) + "\n"
 
     # sitemap: board, about, directory indexes, and institution pages with signals only
-    urls = ["/", "/about.html"] + list(STATIC_PAGES) + ["/fi/"] + [f"/fi/{s.lower()}/" for s, *_ in sorted(state_rows)] + [f"/fi/assets/{k}/" for k, *_ in tier_counts] + sorted(x["_path"] for x in inst if x["_n"])
+    urls = ["/", "/about.html"] + list(STATIC_PAGES) + issue_pages(ROOT) + ["/fi/"] + [f"/fi/{s.lower()}/" for s, *_ in sorted(state_rows)] + [f"/fi/assets/{k}/" for k, *_ in tier_counts] + sorted(x["_path"] for x in inst if x["_n"])
     files["sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
                             "".join(f"  <url><loc>{e(SITE + u)}</loc></url>\n" for u in urls) + "</urlset>\n")
     files["robots.txt"] = f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n"
