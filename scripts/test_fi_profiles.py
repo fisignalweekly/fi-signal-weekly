@@ -90,3 +90,43 @@ for fid, prof in P.load_profiles(ROOT).items():
     assert all(re.search(r'class="src" href="https?://', x) for x in items), fid
     print(f"  {fid}: {len(items)} rendered items, all sourced, no contact details")
 print("ok: fi_profiles sections render sourced, verified records only and hide when empty")
+
+# Lead calls (Dec 9): LinkedIn-only records are dropped; C-level main list; figure headline
+LI = "https://www.linkedin.com/in/someone"
+li = P.clean_profile({"leadership": [per("LI Only", "CFO", LI), per("Ok", "CEO", U + "/a")],
+                      "treasury": {"head": per("Head LI", "Head", "https://linkedin.com/posts/x"),
+                                   "team": [per("T LI", "Sales", LI, function="sales"), per("T Ok", "Ops", U + "/o", function="ops")]},
+                      "earnings": {"period": "Q1", "figures": [{"label": "LI fig", "value": "1", "source_url": LI},
+                                                               {"label": "Ok fig", "value": "2", "source_url": U}],
+                                   "mgmt": [{"text": "q", "source_url": LI}, {"text": "r", "source_url": U}]}})
+assert [x["name"] for x in li["leadership"]] == ["Ok"] and not li["treasury"].get("head")
+assert [x["name"] for g in li["treasury"]["team"] for x in g["people"]] == ["T Ok"]
+assert [f["label"] for f in li["earnings"]["figures"]] == ["Ok fig"] and li["earnings"]["mgmt"] == []
+assert "linkedin" not in P.profile_sections(li)
+assert P.earnings_section(P.clean_profile({"earnings": {"period": "Q1", "figures": [{"label": "L", "value": "V", "source_url": LI}]}})) == ""
+import import_fi_profile as IMP
+assert IMP.pick_source({"sources": [LI, U + "/b"]}) == U + "/b" and IMP.pick_source({"sources": [LI]}) == ""
+assert IMP.person({"name": "X", "title": "CFO", "sources": [LI], "status": "verified"}, "") is None
+
+for t, want in [("President and Chief Executive Officer", True), ("President", True), ("EVP / Chief Financial Officer", True),
+                ("Chief Retail Officer - Michigan", True), ("Chief Information Security Officer", True),
+                ("Senior EVP, President of Wealth Management", False), ("EVP, President of New York", False),
+                ("SVP, Chief Audit Executive", False), ("General Counsel", False), ("Vice President, Sales", False)]:
+    assert P.is_c_level(t) == want, t
+cl = P.clean_profile({"leadership": [per("SVP One", "SVP, Head of Lending"), per("CEO Person", "President and Chief Executive Officer"),
+                                     per("CFO Person", "EVP, Chief Financial Officer"), per("Pres Div", "EVP, President of New York")]})
+lh = P.leadership_section(cl)
+vis, det = lh.split("<details", 1)
+assert "CEO Person" in vis and "CFO Person" in vis and "SVP One" not in vis and "Pres Div" not in vis
+assert "Show 2 more" in det and "SVP One" in det and "Pres Div" in det
+assert vis.index("CEO Person") < vis.index("CFO Person") and 'p-top' in vis
+
+hl = P.earnings_section(P.clean_profile({"earnings": {"period": "Q1", "figures": [
+    {"label": "With headline", "value": "$1.556B (Q2 $1.624B); +18% YoY", "headline": "$1.56B", "source_url": U},
+    {"label": "No headline", "value": "$7.36B; +$301M QoQ", "source_url": U}]}}))
+assert '<dd class="v">$1.56B</dd><dd class="vd">$1.556B (Q2 $1.624B); +18% YoY</dd>' in hl
+assert '<dd class="v">' not in hl.split("No headline")[1] and '<dd class="vd vd-only">$7.36B; +$301M QoQ</dd>' in hl
+imp = IMP.map_earnings({"latest_quarter": "Q3 2026 (x)", "key_numbers": [{"metric": "M", "value": "long", "headline": "$1B", "source": U}],
+                        "takeaways": [{"figure_id": "n1", "text": "t"}], "management_quotes": [{"quote": "q", "speaker": "s", "source": U}]})
+assert imp["figures"][0]["headline"] == "$1B" and imp["takeaways"] == [{"figure_id": "n1", "text": "t"}] and imp["mgmt"][0]["text"] == "q"
+print("ok: LinkedIn-only dropped, C-level main list, figure headline")
