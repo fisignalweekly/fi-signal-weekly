@@ -294,6 +294,10 @@ if os.path.isdir(_pd):
         _tr=_c["treasury"] or {}
         _n=len(_c["leadership"])+(1 if _tr.get("head") else 0)+sum(len(g["people"]) for g in _tr.get("team") or [])+len((_c["earnings"] or {}).get("figures") or [])
         print(f"fi-profiles: {_fn}: {_n} of {_rawn} records render" + (f" ({_rawn-_n} dropped: unsourced, unverified or incomplete)" if _rawn-_n else ""))
+# public contact: hello@fisignalweekly.com only; no internal mail host in any tracked file (pattern split so this file passes)
+import subprocess as _sp
+_bad=[f for f in _sp.run(["git","grep","-l","-i","grok"+"bot","--","."],capture_output=True,text=True).stdout.split()]
+if _bad: print("internal mail host found (use hello@fisignalweekly.com):",", ".join(_bad));ok=False
 if _un_err:
     for x in _un_err: print("unlisted:",x)
     ok=False
