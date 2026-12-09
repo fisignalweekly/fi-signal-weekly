@@ -130,3 +130,25 @@ imp = IMP.map_earnings({"latest_quarter": "Q3 2026 (x)", "key_numbers": [{"metri
                         "takeaways": [{"figure_id": "n1", "text": "t"}], "management_quotes": [{"quote": "q", "speaker": "s", "source": U}]})
 assert imp["figures"][0]["headline"] == "$1B" and imp["takeaways"] == [{"figure_id": "n1", "text": "t"}] and imp["mgmt"][0]["text"] == "q"
 print("ok: LinkedIn-only dropped, C-level main list, figure headline")
+
+# Editor copy pass (Dec 9): a key_numbers-shaped earnings block keeps headlines and takeaways; each takeaway renders
+# in the tile of its figure_id
+U2 = "https://www.sec.gov/example"
+research = {"fi": {"fi_id": "test-kn"},
+            "earnings": {"latest_quarter": "Q3 2099 (quarter ended ...)",
+                         "key_numbers": [{"metric": "Metric one", "value": "$1.0B (long detail one)", "headline": "$1.0B", "source": U2},
+                                         {"metric": "Metric two", "value": "2.0% (long detail two)", "headline": "2.0%", "source": [U2]}],
+                         "takeaways": [{"figure_id": "n2", "text": "Takeaway for two."}, {"figure_id": "n1", "text": "Takeaway for one."},
+                                       {"figure_id": "zz", "text": "Unmatched takeaway."}],
+                         "management_quotes": [{"quote": f"Quote {i}.", "speaker": "Speaker", "source": U2} for i in range(4)]}}
+prof = IMP.convert(research)
+assert [f["headline"] for f in prof["earnings"]["figures"]] == ["$1.0B", "2.0%"], prof["earnings"]["figures"]
+assert [t["figure_id"] for t in prof["earnings"]["takeaways"]] == ["n2", "n1", "zz"]
+out = P.earnings_section(P.clean_profile(prof))
+tiles = out.split('<li class="fig')[1:]
+assert len(tiles) == 2
+assert '<dd class="v">$1.0B</dd>' in tiles[0] and '<dd class="vd">$1.0B (long detail one)</dd>' in tiles[0] and "Takeaway for one." in tiles[0] and "Takeaway for two." not in tiles[0]
+assert '<dd class="v">2.0%</dd>' in tiles[1] and "Takeaway for two." in tiles[1] and "Takeaway for one." not in tiles[1]
+assert "Unmatched takeaway." not in out
+assert out.count("<blockquote>") == 4 and "<details" not in out.split("What management said")[1]
+print("ok: key_numbers import keeps headlines and takeaways; takeaways render in their figure's tile")
