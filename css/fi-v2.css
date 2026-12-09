@@ -156,3 +156,10 @@
 .sp-quote{margin:4px 0 6px;padding:2px 0 2px 10px;border-left:3px solid var(--line);color:var(--ink);font-size:.95rem;overflow-wrap:anywhere}
 .sp-quote p{margin:0}
 .sp-src{font-size:.85rem;color:var(--muted)}
+/* "On this page" jump list on institution pages (spec 14 section 6A) */
+.fi-toc{margin:var(--sp-4) 0 0}
+.fi-toc .toc-label{margin:0 0 var(--sp-2);font-size:var(--fs-sm);font-weight:600;color:var(--muted)}
+.fi-toc .fi-list a{font-size:var(--fs-base);min-height:var(--tap)}
+.fi-toc .fi-list a:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.fi-page h2[id]{scroll-margin-top:0}
+@media(min-width:820px){.fi-toc{max-width:60ch}}

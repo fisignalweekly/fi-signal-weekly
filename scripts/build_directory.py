@@ -461,9 +461,9 @@ def build(files):
                                   tier_name[x["_tier"]], S.chart_events(cr.get("hist"), rows, QS, f0))
         dl = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in facts)
         if rows:
-            hist = (f'<h2>Signals <span class="count-pill">{len(rows)}</span></h2><ul class="sig-list">' + "".join(sig_li(r) for r in rows) + "</ul>")
+            hist = (f'<h2 id="sig-h">Signals <span class="count-pill">{len(rows)}</span></h2><ul class="sig-list">' + "".join(sig_li(r) for r in rows) + "</ul>")
         else:
-            hist = (f'<h2>Signals</h2><p class="empty-note">No signals on the board yet for {e(x["name"])}{"" if x["name"].rstrip().endswith(".") else "."} New signals go up every weekday. '
+            hist = (f'<h2 id="sig-h">Signals</h2><p class="empty-note">No signals on the board yet for {e(x["name"])}{"" if x["name"].rstrip().endswith(".") else "."} New signals go up every weekday. '
                     f'<a href="/#subscribe">Get the Friday digest</a>.</p>')
         if showcase and not any(r["type"] == "branch_opening" for r in rows):
             hist += ('<p class="empty-note branch-none">Branch openings: none verified yet. We list a new branch here once the '
@@ -472,6 +472,7 @@ def build(files):
                 f'<article class="fi-page"><h1>{e(x["name"])}</h1>'
                 f'<p class="fi-sub">{"Credit union" if x["charter_type"] == "cu" else "Bank"} · {e(x["city"])}, {e(x["state"])}' + (f" · {e(a)} in assets" if a else "") + "</p>"
                 + S.header_trend(cr, AS_OF) +
+                "{TOC}" +
                 f'<dl class="facts">{dl}</dl>' + S.trend_section(cr, QS, AS_OF, x["charter_type"], bench) + S.peer_section(peer) +
                 provider_block(x, prov, board_by_url) +
                 P.profile_sections(profiles.get(x["id"])) +  # Leadership, Treasury team, Earnings (spec 14)
@@ -490,6 +491,7 @@ def build(files):
             title = f'{x["name"]} ({place} {cw}) | FI Signal Weekly'
             desc = (f'{x["name"]} is a {place} {cw}' + (f" with {a} in assets ({x['assets_as_of']} call report)" if a else "") +
                     f'. Charter, website and {"NCUA" if x["charter_type"] == "cu" else "FDIC"} record.')
+        body = body.replace("{TOC}", toc_nav(body), 1)
         files[x["_path"].lstrip("/") + "index.html"] = page(title, desc, x["_path"], body, noindex=not x["_n"],
                                                             extra_head=f'\n<link rel="stylesheet" href="/css/fi-v2.css?v={V}">' +
                                                             (f'\n<link rel="stylesheet" href="/css/fi-profile.css?v={PV}">' if P.profile_sections(profiles.get(x["id"])) else ""),
@@ -593,6 +595,23 @@ def build(files):
             "digital_filled": sum(1 for x in inst if resolve_provider(prov.get(x["id"], {}).get("digital", []))[0]),
             "mobile_filled": sum(1 for x in inst if resolve_provider(prov.get(x["id"], {}).get("mobile", []))[0]), "with_signals": sum(1 for x in inst if x["_n"]), "states": len(state_rows),
             "tiers": len(tier_counts), "signals_linked": sum(len(v) for v in sigs.values()), "sitemap_urls": len(urls)}
+
+
+
+def toc_nav(body):
+    """"On this page" jump list (spec 14 section 6A): one row per h2 of the institution page, in page order, linking to
+    the h2 id; text is the h2 text without its count pill. Same-page anchors only. Shown when the page has 4+ h2s."""
+    items = []
+    for attrs, inner in re.findall(r"<h2\b([^>]*)>(.*?)</h2>", body, re.S):
+        m = re.search(r'\bid="([^"]+)"', attrs)
+        text = html.unescape(re.sub(r'<span class="count-pill">.*?</span>', "", inner, flags=re.S))
+        text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", text)).strip()
+        if m and text:
+            items.append((m.group(1), text))
+    if len(items) < 4:
+        return ""
+    li = "".join(f'<li><a href="#{e(i)}"><span class="nm">{e(t)}</span></a></li>' for i, t in items)
+    return f'<nav class="fi-toc" aria-label="On this page"><p class="toc-label">On this page</p><ul class="fi-list">{li}</ul></nav>'
 
 
 def main():
