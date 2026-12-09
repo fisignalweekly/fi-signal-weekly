@@ -23,7 +23,7 @@ e = lambda s: html.escape(str(s), quote=True)
 # Section labels (placeholders until the copy is approved; change them here only).
 LABELS = {"leadership": "Leadership", "treasury": "Treasury team", "earnings": "Earnings",
           "takeaways": "What this means for you", "mgmt": "What management said", "other": "Other"}
-LEAD_VISIBLE, GROUP_VISIBLE, FIGS_VISIBLE, MGMT_VISIBLE, MGMT_MIN = 8, 5, 6, 4, 2
+LEAD_VISIBLE, GROUP_VISIBLE, FIGS_VISIBLE, FIGS_PHONE_VISIBLE, MGMT_VISIBLE, MGMT_MIN = 8, 5, 6, 3, 4, 2
 FIRST_FUNCTIONS = ["sales", "operations", "product"]  # then any other function A to Z, then Other
 _ALIAS = {"ops": "operations", "operation": "operations"}
 
@@ -239,13 +239,26 @@ def _quotes(qs):
     return f'<ul class="quotes">{li}</ul>'
 
 
+def _figs_fold(figs, period):
+    """Spec 14 section 6.2 phone fold. Under 600px: first 3 tiles, the rest in one <details>. 600px and up: first 6.
+    When the two cuts differ, both layouts are in the static HTML inside <div class="figs-sm"> / <div class="figs-lg">
+    and CSS shows exactly one (display:none removes the other from view and from the accessibility tree), so nothing is
+    announced twice. When they agree (3 or fewer, or exactly 7 figures) there is one copy."""
+    render = lambda xs: _figs(xs, period)
+    sm = _more(figs, FIGS_PHONE_VISIBLE, "Show {n} more figures", render)
+    lg = _more(figs, FIGS_VISIBLE, "Show {n} more figures", render)
+    if sm == lg:
+        return sm
+    return f'<div class="figs-sm">{sm}</div><div class="figs-lg">{lg}</div>'
+
+
 def earnings_section(prof):
     en = (prof or {}).get("earnings") or {}
     figs = en.get("figures") or []
     if not figs:
         return ""
     per = f'<p class="note earn-pd">{e(en["period"])}</p>' if en.get("period") else ""
-    body = _more(figs, FIGS_VISIBLE, "Show {n} more figures", lambda xs: _figs(xs, en.get("period", "")))
+    body = _figs_fold(figs, en.get("period", ""))
     qs = en.get("mgmt") or []
     mg = (f'<h3>{e(LABELS["mgmt"])}</h3>' + _more(qs, MGMT_VISIBLE, "Show {n} more", _quotes)) if len(qs) >= MGMT_MIN else ""
     return f'<section class="earn" aria-labelledby="earn-h"><h2 id="earn-h">{e(LABELS["earnings"])}</h2>{per}{body}{mg}</section>'

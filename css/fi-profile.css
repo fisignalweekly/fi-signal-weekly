@@ -54,3 +54,7 @@ details.more > ul{margin-top:var(--sp-2)}
   .fig.has-take .fig-take{border-top:0;margin-top:0;padding-top:0;border-left:1px solid var(--line);padding-left:var(--sp-4);align-content:start}
   .person .src{max-width:none}
 }
+/* Phone fold (spec 14 section 6.2): under 600px the first 3 tiles show, 600px and up the first 6. Both layouts are in
+   the HTML; only one is displayed, so assistive tech reads each tile once. */
+.figs-lg{display:none}
+@media(min-width:600px){.figs-sm{display:none}.figs-lg{display:block}}
