@@ -40,8 +40,15 @@ def _contact(*vals):
     return any(CONTACT_RE.search(v or "") for v in vals)
 
 
+def is_linkedin(url):
+    h = domain(url)
+    return h == "linkedin.com" or h.endswith(".linkedin.com") or h == "lnkd.in"
+
+
 def _url(v):
     v = _s(v)
+    if is_linkedin(v):
+        return ""
     try:
         u = urlsplit(v)
     except ValueError:
@@ -105,9 +112,10 @@ def clean_profile(d):
     for f in lst(en.get("figures")):
         if not isinstance(f, dict):
             continue
-        c = {"id": _s(f.get("id")), "label": _s(f.get("label")), "value": _s(f.get("value")), "period": _s(f.get("period")),
+        c = {"id": _s(f.get("id")), "headline": _s(f.get("headline")), "label": _s(f.get("label")), "value": _s(f.get("value")),
+             "period": _s(f.get("period")),
              "source_url": _url(f.get("source_url")), "takeaways": []}
-        if c["label"] and c["value"] and c["source_url"] and (c["period"] or period) and not _contact(c["label"], c["value"]):
+        if c["label"] and c["value"] and c["source_url"] and (c["period"] or period) and not _contact(c["label"], c["value"], c["headline"]):
             figs.append(c)
     by_id = {f["id"]: f for f in figs if f["id"]}
     for x in lst(en.get("takeaways")):  # paired by figure_id; unmatched or unpaired takeaways are dropped
@@ -165,29 +173,35 @@ def _more(ps, visible, summary, render, slack=0):
     return render(ps[:visible]) + f'<details class="more"><summary>{e(summary.format(n=len(ps) - visible))}</summary>{render(ps[visible:])}</details>'
 
 
-def _top_index(ps):
-    for i, p in enumerate(ps):
-        if re.search(r"chief executive|\bceo\b", p["title"], re.I):
-            return i
-    names = {p["name"] for p in ps}
-    if any(p["reports_to"] for p in ps):
-        for i, p in enumerate(ps):
-            if not p["reports_to"] or p["reports_to"] not in names:
-                return i
-    return None
+C_LEVEL_RE = re.compile(r"\bchief\b[^,;/]*\bofficer\b|\b(ceo|cfo|coo|cco|cro|cio|cto|clo|cmo|cpo|chro|ciso)\b", re.I)
+
+
+def is_c_level(title):
+    """C-level: 'Chief ... Officer' (CEO, CFO, COO, CCO, CRO, CIO, CTO, CLO and similar), or the institution President
+    (a title segment that is just 'President'; 'President of <division>' is not)."""
+    t = _s(title)
+    if C_LEVEL_RE.search(t):
+        return True
+    return any(seg.strip().lower() == "president"
+               for seg in re.split(r"[,;/]", t))
 
 
 def leadership_section(prof):
+    """Main list: the CEO (or first C-level person) on top, then the other C-level people. Everyone else goes in one
+    native <details>. With no C-level person, the list is flat and the count rule applies."""
     ps = (prof or {}).get("leadership") or []
     if not ps:
         return ""
-    ti = _top_index(ps)
-    if ti is None:
+    cs = [p for p in ps if is_c_level(p["title"])]
+    others = [p for p in ps if not is_c_level(p["title"])]
+    if not cs:
         body = _more(ps, LEAD_VISIBLE, "Show {n} more", lambda xs: _list(xs))
     else:
-        rest = ps[:ti] + ps[ti + 1:]
-        body = (f'<ul class="person-list org-top">{_person(ps[ti], top=True)}</ul>' +
-                (f'<div class="org-reports">{_more(rest, LEAD_VISIBLE - 1, "Show {n} more", lambda xs: _list(xs))}</div>' if rest else ""))
+        ti = next((i for i, p in enumerate(cs) if re.search(r"chief executive|\bceo\b", p["title"], re.I)), 0)
+        top, rest_c = cs[ti], cs[:ti] + cs[ti + 1:]
+        below = (f'<div class="org-reports">{_list(rest_c)}</div>' if rest_c else "")
+        more = (f'<details class="more"><summary>Show {len(others)} more</summary>{_list(others)}</details>' if others else "")
+        body = f'<ul class="person-list org-top">{_person(top, top=True)}</ul>{below}{more}'
     return (f'<section class="org" aria-labelledby="org-h"><h2 id="org-h">{e(LABELS["leadership"])} <span class="count-pill">{len(ps)}</span></h2>'
             f'{body}</section>')
 
@@ -211,7 +225,9 @@ def _figs(fs, period):
         if f["takeaways"]:
             tk = (f'<div class="fig-take"><p class="tk-label">{e(LABELS["takeaways"])}</p>' +
                   "".join(f'<p class="tk">{e(t)}</p>' for t in f["takeaways"]) + "</div>")
-        return (f'<li class="{"fig has-take" if tk else "fig"}"><div class="fig-facts"><dl><dt>{e(f["label"])}</dt><dd class="v">{e(f["value"])}</dd>'
+        hl = f'<dd class="v">{e(f["headline"])}</dd>' if f.get("headline") else ""
+        det = f'<dd class="{"vd" if hl else "vd vd-only"}">{e(f["value"])}</dd>' if f["value"] else ""
+        return (f'<li class="{"fig has-take" if tk else "fig"}"><div class="fig-facts"><dl><dt>{e(f["label"])}</dt>{hl}{det}'
                 + (f'<dd class="pd">{e(pd)}</dd>' if pd else "") + f'</dl>{src(f["source_url"], f["label"])}</div>{tk}</li>')
     return f'<ul class="figs">{"".join(tile(f) for f in fs)}</ul>'
 

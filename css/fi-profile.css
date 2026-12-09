@@ -27,6 +27,8 @@ details.more > ul{margin-top:var(--sp-2)}
 .figs dt{font-size:var(--fs-sm);color:var(--muted)}
 .figs dd{margin:0}
 .figs .v{font-size:1.625rem;font-weight:800;color:var(--ink);line-height:var(--lh-tight);overflow-wrap:anywhere;margin:var(--sp-1) 0}
+.figs .vd{font-size:var(--fs-sm);line-height:1.45;color:var(--muted);overflow-wrap:anywhere;margin-top:var(--sp-1);max-width:60ch}
+.figs .vd-only{font-size:var(--fs-base);color:var(--ink)}  /* no headline yet: the long value is the tile's main line */
 .figs .pd{font-size:var(--fs-sm);color:var(--muted)}
 .fig .src{margin-left:calc(-1 * var(--sp-2))}
 .fig-take{border-top:1px solid var(--line);margin-top:var(--sp-3);padding-top:var(--sp-3);display:grid;gap:var(--sp-2)}
