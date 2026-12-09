@@ -8,7 +8,7 @@ Field mapping (research file -> profile):
   org_chart.executives[]                      -> leadership[]  (board chair, other senior leaders, departures: not imported)
   treasury_lob.leader                         -> treasury.head
   treasury_lob.team[]                         -> treasury.team[]  (function bucketed: sales / operations / product, else as given)
-  earnings (see map_earnings)                 -> earnings
+  earnings.latest_quarter / key_numbers[] / management_quotes[] -> earnings.period / figures[] / mgmt[] (see map_earnings)
   person.status == "verified"                 -> verified: true (anything else: verified: false, never rendered)
   person.sources[]                            -> source_url: first non-LinkedIn http(s) source, else the first source
   research_meta.compiled                      -> date_seen
@@ -56,15 +56,28 @@ def person(p, seen, with_function=False):
     return out
 
 
+def _first_url(v):
+    return pick_source({"sources": v if isinstance(v, list) else [v]})
+
+
 def map_earnings(en):
-    """Earnings block: kept to period, figures (id, label, value, period, source_url), takeaways (figure_id, text), mgmt."""
+    """earnings.latest_quarter (leading "Qn YYYY") -> period; key_numbers[] {metric, value, source} -> figures[];
+    management_quotes[] {quote, speaker, source} -> mgmt[]. Takeaways need a figure_id, so free-text seller notes
+    (sell_to_peapack-style blocks, priorities) are not imported. Already-shaped blocks (period/figures/takeaways/mgmt)
+    pass through."""
     if not isinstance(en, dict):
         return None
     pick = lambda d, ks: {k: d[k] for k in ks if isinstance(d, dict) and d.get(k) not in (None, "")}
-    figs = [pick(f, ("id", "label", "value", "period", "source_url")) for f in en.get("figures") or []]
-    return {"period": en.get("period") or "", "figures": figs,
-            "takeaways": [pick(t, ("figure_id", "text")) for t in en.get("takeaways") or []],
-            "mgmt": [pick(m, ("text", "speaker", "source_url")) for m in en.get("mgmt") or []]}
+    if "figures" in en:
+        return {"period": en.get("period") or "", "figures": [pick(f, ("id", "label", "value", "period", "source_url")) for f in en["figures"]],
+                "takeaways": [pick(t, ("figure_id", "text")) for t in en.get("takeaways") or []],
+                "mgmt": [pick(m, ("text", "speaker", "source_url")) for m in en.get("mgmt") or []]}
+    m = re.match(r"\s*(Q[1-4] \d{4})\b", en.get("latest_quarter") or "")
+    figs = [{"id": f"n{i + 1}", "label": k.get("metric") or "", "value": k.get("value") or "", "source_url": _first_url(k.get("source"))}
+            for i, k in enumerate(en.get("key_numbers") or []) if isinstance(k, dict)]
+    mgmt = [{"text": q.get("quote") or "", "speaker": q.get("speaker") or "", "source_url": _first_url(q.get("source"))}
+            for q in en.get("management_quotes") or [] if isinstance(q, dict)]
+    return {"period": m.group(1) if m else "", "figures": figs, "takeaways": [], "mgmt": mgmt}
 
 
 def convert(d):
