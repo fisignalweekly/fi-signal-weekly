@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Import one institution research file into data/fi-profiles/<fi_id>.json (the shape scripts/fi_profiles.py reads).
+
+Usage: python3 scripts/import_fi_profile.py <research.json> [...]
+
+Field mapping (research file -> profile):
+  fi.ncua_charter / fi.fdic_cert / fi.fi_id   -> fi_id (ncua-N / fdic-N)
+  org_chart.executives[]                      -> leadership[]  (board chair, other senior leaders, departures: not imported)
+  treasury_lob.leader                         -> treasury.head
+  treasury_lob.team[]                         -> treasury.team[]  (function bucketed: sales / operations / product, else as given)
+  earnings (see map_earnings)                 -> earnings
+  person.status == "verified"                 -> verified: true (anything else: verified: false, never rendered)
+  person.sources[]                            -> source_url: first non-LinkedIn http(s) source, else the first source
+  research_meta.compiled                      -> date_seen
+Notes, start dates, reports_to text, open roles, products, vendors and metrics are not imported. Values are copied
+as given; nothing is filled in. Only the fields above are written, so the profile file carries no research notes.
+"""
+import json, os, re, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FN_KEYS = [("sales", "Sales"), ("relationship", "Sales"), ("operation", "Operations"), ("ops", "Operations"), ("product", "Product")]
+
+
+def fi_id(fi):
+    if fi.get("fi_id"):
+        return str(fi["fi_id"])
+    if fi.get("ncua_charter"):
+        return f'ncua-{int(fi["ncua_charter"])}'
+    if fi.get("fdic_cert"):
+        return f'fdic-{int(fi["fdic_cert"])}'
+    raise ValueError("research file has no fi.fi_id, fi.ncua_charter or fi.fdic_cert")
+
+
+def pick_source(p):
+    srcs = [s for s in (p.get("sources") or ([p["source_url"]] if p.get("source_url") else [])) if isinstance(s, str) and re.match(r"https?://", s)]
+    first_party = [s for s in srcs if "linkedin.com" not in s.lower()]
+    return (first_party or srcs or [""])[0]
+
+
+def bucket(fn):
+    """First function keyword in the text wins: 'Sales leadership + product' -> Sales."""
+    low = (fn or "").lower()
+    hits = [(low.find(k), label) for k, label in FN_KEYS if k in low]
+    return min(hits)[1] if hits else (fn or "").strip()
+
+
+def person(p, seen, with_function=False):
+    if not isinstance(p, dict):
+        return None
+    out = {"name": p.get("name") or "", "title": p.get("title") or "", "source_url": pick_source(p),
+           "verified": p.get("status") == "verified" or p.get("verified") is True}
+    if seen:
+        out["date_seen"] = seen
+    if with_function:
+        out["function"] = bucket(p.get("function"))
+    return out
+
+
+def map_earnings(en):
+    """Earnings block: kept to period, figures (id, label, value, period, source_url), takeaways (figure_id, text), mgmt."""
+    if not isinstance(en, dict):
+        return None
+    pick = lambda d, ks: {k: d[k] for k in ks if isinstance(d, dict) and d.get(k) not in (None, "")}
+    figs = [pick(f, ("id", "label", "value", "period", "source_url")) for f in en.get("figures") or []]
+    return {"period": en.get("period") or "", "figures": figs,
+            "takeaways": [pick(t, ("figure_id", "text")) for t in en.get("takeaways") or []],
+            "mgmt": [pick(m, ("text", "speaker", "source_url")) for m in en.get("mgmt") or []]}
+
+
+def convert(d):
+    seen = (d.get("research_meta") or {}).get("compiled") or ""
+    oc, tl = d.get("org_chart") or {}, d.get("treasury_lob") or {}
+    prof = {"fi_id": fi_id(d.get("fi") or {}),
+            "leadership": [x for x in (person(p, seen) for p in oc.get("executives") or []) if x],
+            "treasury": {"head": person(tl.get("leader"), seen), "team": [x for x in (person(p, seen, True) for p in tl.get("team") or []) if x]}}
+    en = map_earnings(d.get("earnings"))
+    if en:
+        prof["earnings"] = en
+    return prof
+
+
+def main(paths):
+    for path in paths:
+        with open(path, encoding="utf-8") as f:
+            prof = convert(json.load(f))
+        out = os.path.join(ROOT, "data", "fi-profiles", prof["fi_id"] + ".json")
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        with open(out, "w", encoding="utf-8") as f:
+            f.write(json.dumps(prof, ensure_ascii=False, indent=1) + "\n")
+        print("wrote", os.path.relpath(out, ROOT))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]) if sys.argv[1:] else (print(__doc__) or 2))
