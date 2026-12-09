@@ -276,6 +276,28 @@ for p,f in _pages.items():
     if ROBOTS_META not in h: _un_err.append(f"{p} missing {ROBOTS_META}")
     for m in re.finditer(r'<(?:link rel="canonical" href|meta property="og:url" content)="([^"]*)"',h):
         if not m.group(1).endswith(p): _un_err.append(f"{p} canonical/og:url points elsewhere: {m.group(1)}")
+# institution profiles (data/fi-profiles/<fi_id>.json, scripts/fi_profiles.py): file name = a directory fi_id;
+# records without a name, an http(s) source_url or verified: true are dropped at build time (counted here)
+import fi_profiles as _FP
+_pd="data/fi-profiles"
+if os.path.isdir(_pd):
+    _known=set(inst) if inst else None
+    for _fn in sorted(os.listdir(_pd)):
+        if not _fn.endswith(".json"): continue
+        try: _raw=json.load(open(os.path.join(_pd,_fn),encoding="utf-8"))
+        except ValueError as _ex: print("fi-profiles: bad JSON",_fn,_ex);ok=False;continue
+        _c=_FP.clean_profile(_raw)
+        if _c["fi_id"]!=_fn[:-5]: print("fi-profiles: fi_id must match file name",_fn);ok=False;continue
+        if _known is not None and _c["fi_id"] not in _known: print("fi-profiles: no directory institution",_fn);ok=False
+        _t=_raw.get("treasury") or {}
+        _rawn=len(_raw.get("leadership") or [])+(1 if _t.get("head") else 0)+len(_t.get("team") or [])+len((_raw.get("earnings") or {}).get("figures") or [])
+        _tr=_c["treasury"] or {}
+        _n=len(_c["leadership"])+(1 if _tr.get("head") else 0)+sum(len(g["people"]) for g in _tr.get("team") or [])+len((_c["earnings"] or {}).get("figures") or [])
+        print(f"fi-profiles: {_fn}: {_n} of {_rawn} records render" + (f" ({_rawn-_n} dropped: unsourced, unverified or incomplete)" if _rawn-_n else ""))
+# public contact: hello@fisignalweekly.com only; no internal mail host in any tracked file (pattern split so this file passes)
+import subprocess as _sp
+_bad=[f for f in _sp.run(["git","grep","-l","-i","grok"+"bot","--","."],capture_output=True,text=True).stdout.split()]
+if _bad: print("internal mail host found (use hello@fisignalweekly.com):",", ".join(_bad));ok=False
 if _un_err:
     for x in _un_err: print("unlisted:",x)
     ok=False

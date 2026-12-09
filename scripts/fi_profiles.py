@@ -1,0 +1,245 @@
+"""Institution profile sections for /fi/ pages: Leadership (current C-level roster), Treasury team, Earnings.
+
+Data: data/fi-profiles/<fi_id>.json, one file per institution, from public sources only. Shape:
+
+  {"fi_id": "fdic-123",
+   "leadership": [{"name", "title", "source_url", "date_seen"?, "verified", "reports_to"?}],
+   "treasury": {"head": {"name", "title", "source_url", "date_seen"?, "verified"} | null,
+                "team": [{"name", "title"?, "function"?, "source_url", "date_seen"?, "verified"}]},
+   "earnings": {"period", "figures": [{"id", "label", "value", "period"?, "source_url"}],
+                "takeaways": [{"figure_id", "text"}],            # shown inside that figure's tile, no own link
+                "mgmt": [{"text", "speaker"?, "source_url"}]}}   # "What management said", 2+ items or omitted
+
+Render rules: a record renders only with a name (or label + value), an http(s) source_url and verified: true.
+Leadership drops records without a title; the Treasury team keeps them (the group and source carry the role).
+Values are shown exactly as given. A section with nothing valid renders "" (no heading, no empty note), so a page
+without a profile is unchanged. Nothing here fetches, estimates or fills in.
+"""
+import hashlib, html, json, os, re
+from urllib.parse import urlsplit
+
+e = lambda s: html.escape(str(s), quote=True)
+
+# Section labels (placeholders until the copy is approved; change them here only).
+LABELS = {"leadership": "Leadership", "treasury": "Treasury team", "earnings": "Earnings",
+          "takeaways": "What this means for you", "mgmt": "What management said", "other": "Other"}
+LEAD_VISIBLE, GROUP_VISIBLE, FIGS_VISIBLE, MGMT_VISIBLE, MGMT_MIN = 8, 5, 6, 4, 2
+FIRST_FUNCTIONS = ["sales", "operations", "product"]  # then any other function A to Z, then Other
+_ALIAS = {"ops": "operations", "operation": "operations"}
+
+
+def _s(v):
+    return re.sub(r"\s+", " ", v).strip() if isinstance(v, str) else ""
+
+
+# Personal contact details never render: a record whose text carries an email address or phone number is dropped.
+CONTACT_RE = re.compile(r"mailto:|tel:|[\w.+-]+@[\w-]+\.[\w.-]+|\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b", re.I)
+
+
+def _contact(*vals):
+    return any(CONTACT_RE.search(v or "") for v in vals)
+
+
+def _url(v):
+    v = _s(v)
+    try:
+        u = urlsplit(v)
+    except ValueError:
+        return ""
+    return v if u.scheme in ("http", "https") and u.hostname and " " not in v else ""
+
+
+def domain(url):
+    h = (urlsplit(url).hostname or "").lower()
+    return h[4:] if h.startswith("www.") else h
+
+
+def clean_person(p, need_title=True):
+    """{name, title, source_url, date_seen, reports_to} or None (missing name/source, unverified, or title rule)."""
+    if not isinstance(p, dict) or p.get("verified") is not True:
+        return None
+    out = {"name": _s(p.get("name")), "title": _s(p.get("title")), "source_url": _url(p.get("source_url")),
+           "date_seen": _s(p.get("date_seen")), "reports_to": _s(p.get("reports_to")), "function": _s(p.get("function"))}
+    if not out["name"] or not out["source_url"] or (need_title and not out["title"]):
+        return None
+    if _contact(out["name"], out["title"], out["reports_to"], out["function"]):
+        return None
+    return out
+
+
+def _dedupe(ps):
+    seen, out = set(), []
+    for p in ps:
+        k = (p["name"].lower(), domain(p["source_url"]))
+        if k not in seen:
+            seen.add(k)
+            out.append(p)
+    return out
+
+
+def _fkey(f):
+    f = _s(f).lower()
+    return _ALIAS.get(f, f)
+
+
+def clean_profile(d):
+    """Validated copy of one profile. Invalid records are dropped; empty sections come back empty."""
+    d = d if isinstance(d, dict) else {}
+    lst = lambda v: v if isinstance(v, list) else []
+    out = {"fi_id": _s(d.get("fi_id")), "leadership": [], "treasury": {}, "earnings": {}}
+    out["leadership"] = _dedupe([c for c in (clean_person(p) for p in lst(d.get("leadership"))) if c])
+    t = d.get("treasury") if isinstance(d.get("treasury"), dict) else {}
+    head = clean_person(t.get("head"))
+    groups = {}
+    for p in _dedupe([c for c in (clean_person(p, need_title=False) for p in lst(t.get("team"))) if c]):
+        k = _fkey(p["function"]) or "other"
+        g = groups.setdefault(k, {"function": k, "label": p["function"] if k != "other" and p["function"] else LABELS["other"], "people": []})
+        g["people"].append(p)
+    order = lambda k: (0, FIRST_FUNCTIONS.index(k), "") if k in FIRST_FUNCTIONS else ((2, 0, "") if k == "other" else (1, 0, k))
+    team = [groups[k] for k in sorted(groups, key=order)]
+    if head or team:
+        out["treasury"] = {"head": head, "team": team}
+    en = d.get("earnings") if isinstance(d.get("earnings"), dict) else {}
+    period = _s(en.get("period"))
+    figs = []
+    for f in lst(en.get("figures")):
+        if not isinstance(f, dict):
+            continue
+        c = {"id": _s(f.get("id")), "label": _s(f.get("label")), "value": _s(f.get("value")), "period": _s(f.get("period")),
+             "source_url": _url(f.get("source_url")), "takeaways": []}
+        if c["label"] and c["value"] and c["source_url"] and (c["period"] or period) and not _contact(c["label"], c["value"]):
+            figs.append(c)
+    by_id = {f["id"]: f for f in figs if f["id"]}
+    for x in lst(en.get("takeaways")):  # paired by figure_id; unmatched or unpaired takeaways are dropped
+        if isinstance(x, dict) and _s(x.get("text")) and _s(x.get("figure_id")) in by_id and not _contact(_s(x.get("text"))):
+            by_id[_s(x.get("figure_id"))]["takeaways"].append(_s(x.get("text")))
+    mgmt = []
+    for x in lst(en.get("mgmt")):
+        if isinstance(x, dict) and _s(x.get("text")) and _url(x.get("source_url")) and not _contact(_s(x.get("text")), _s(x.get("speaker"))):
+            mgmt.append({"text": _s(x.get("text")), "speaker": _s(x.get("speaker")), "source_url": _url(x.get("source_url"))})
+    if figs:
+        out["earnings"] = {"period": period, "figures": figs, "mgmt": mgmt if len(mgmt) >= MGMT_MIN else []}
+    return out
+
+
+def load_profiles(root, known=None):
+    """fi_id -> cleaned profile, from data/fi-profiles/*.json. The file name must be the fi_id."""
+    d = os.path.join(root, "data", "fi-profiles")
+    out = {}
+    if not os.path.isdir(d):
+        return out
+    for fn in sorted(os.listdir(d)):
+        if not fn.endswith(".json"):
+            continue
+        with open(os.path.join(d, fn), encoding="utf-8") as f:
+            p = clean_profile(json.load(f))
+        if p["fi_id"] != fn[:-5]:
+            raise ValueError(f"data/fi-profiles/{fn}: fi_id must match the file name")
+        if known is not None and p["fi_id"] not in known:
+            print("fi-profiles: no directory page for", p["fi_id"])
+            continue
+        out[p["fi_id"]] = p
+    return out
+
+
+def src(url, subject):
+    dm = domain(url)
+    return (f'<a class="src" href="{e(url)}" target="_blank" rel="noopener nofollow" '
+            f'aria-label="Source for {e(subject)}: {e(dm)}, opens in a new tab">{e(dm)} <span aria-hidden="true">↗</span></a>')
+
+
+def _person(p, top=False):
+    t = f'<p class="p-title">{e(p["title"])}</p>' if p["title"] else ""
+    return (f'<li class="person{" p-top" if top else ""}"><div class="p-txt"><p class="p-name">{e(p["name"])}</p>{t}</div>'
+            f'{src(p["source_url"], p["name"])}</li>')
+
+
+def _list(ps, cls="person-list"):
+    return f'<ul class="{cls}">{"".join(_person(p) for p in ps)}</ul>'
+
+
+def _more(ps, visible, summary, render, slack=0):
+    """First `visible` items, the rest in one native <details>. slack=1: one extra item shows instead of collapsing."""
+    if len(ps) <= visible + slack:
+        return render(ps)
+    return render(ps[:visible]) + f'<details class="more"><summary>{e(summary.format(n=len(ps) - visible))}</summary>{render(ps[visible:])}</details>'
+
+
+def _top_index(ps):
+    for i, p in enumerate(ps):
+        if re.search(r"chief executive|\bceo\b", p["title"], re.I):
+            return i
+    names = {p["name"] for p in ps}
+    if any(p["reports_to"] for p in ps):
+        for i, p in enumerate(ps):
+            if not p["reports_to"] or p["reports_to"] not in names:
+                return i
+    return None
+
+
+def leadership_section(prof):
+    ps = (prof or {}).get("leadership") or []
+    if not ps:
+        return ""
+    ti = _top_index(ps)
+    if ti is None:
+        body = _more(ps, LEAD_VISIBLE, "Show {n} more", lambda xs: _list(xs))
+    else:
+        rest = ps[:ti] + ps[ti + 1:]
+        body = (f'<ul class="person-list org-top">{_person(ps[ti], top=True)}</ul>' +
+                (f'<div class="org-reports">{_more(rest, LEAD_VISIBLE - 1, "Show {n} more", lambda xs: _list(xs))}</div>' if rest else ""))
+    return (f'<section class="org" aria-labelledby="org-h"><h2 id="org-h">{e(LABELS["leadership"])} <span class="count-pill">{len(ps)}</span></h2>'
+            f'{body}</section>')
+
+
+def treasury_section(prof):
+    t = (prof or {}).get("treasury") or {}
+    head, team = t.get("head"), t.get("team") or []
+    if not head and not team:
+        return ""
+    h = f'<ul class="person-list tre-head">{_person(head, top=True)}</ul>' if head else ""
+    gs = "".join(f'<h3>{e(g["label"])} <span class="count-pill">{len(g["people"])}</span></h3>' +
+                 _more(g["people"], GROUP_VISIBLE, "Show {n} more in " + g["label"].replace("{", "").replace("}", ""), lambda xs: _list(xs), slack=1)
+                 for g in team)
+    return f'<section class="tre" aria-labelledby="tre-h"><h2 id="tre-h">{e(LABELS["treasury"])}</h2>{h}{gs}</section>'
+
+
+def _figs(fs, period):
+    def tile(f):
+        pd = f["period"] or period
+        tk = ""
+        if f["takeaways"]:
+            tk = (f'<div class="fig-take"><p class="tk-label">{e(LABELS["takeaways"])}</p>' +
+                  "".join(f'<p class="tk">{e(t)}</p>' for t in f["takeaways"]) + "</div>")
+        return (f'<li class="{"fig has-take" if tk else "fig"}"><div class="fig-facts"><dl><dt>{e(f["label"])}</dt><dd class="v">{e(f["value"])}</dd>'
+                + (f'<dd class="pd">{e(pd)}</dd>' if pd else "") + f'</dl>{src(f["source_url"], f["label"])}</div>{tk}</li>')
+    return f'<ul class="figs">{"".join(tile(f) for f in fs)}</ul>'
+
+
+def _quotes(qs):
+    li = "".join(f'<li><figure><blockquote><p>{e(q["text"])}</p></blockquote>' +
+                 (f'<figcaption>{e(q["speaker"])}</figcaption>' if q["speaker"] else "") +
+                 src(q["source_url"], q["speaker"] or " ".join(q["text"].split()[:6])) + "</figure></li>" for q in qs)
+    return f'<ul class="quotes">{li}</ul>'
+
+
+def earnings_section(prof):
+    en = (prof or {}).get("earnings") or {}
+    figs = en.get("figures") or []
+    if not figs:
+        return ""
+    per = f'<p class="note earn-pd">{e(en["period"])}</p>' if en.get("period") else ""
+    body = _more(figs, FIGS_VISIBLE, "Show {n} more figures", lambda xs: _figs(xs, en.get("period", "")))
+    qs = en.get("mgmt") or []
+    mg = (f'<h3>{e(LABELS["mgmt"])}</h3>' + _more(qs, MGMT_VISIBLE, "Show {n} more", _quotes)) if len(qs) >= MGMT_MIN else ""
+    return f'<section class="earn" aria-labelledby="earn-h"><h2 id="earn-h">{e(LABELS["earnings"])}</h2>{per}{body}{mg}</section>'
+
+
+def profile_sections(prof):
+    return leadership_section(prof) + treasury_section(prof) + earnings_section(prof)
+
+
+def css_hash(root):
+    """Cache-buster for css/fi-profile.css (only pages with a profile link it, so edits don't touch every page)."""
+    with open(os.path.join(root, "css", "fi-profile.css"), "rb") as f:
+        return hashlib.sha1(f.read()).hexdigest()[:10]
