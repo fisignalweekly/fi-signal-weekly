@@ -152,9 +152,9 @@
  "treasury": {
   "head": {
    "name": "Terese Gardenier",
-   "title": "Senior Managing Director, Head of Treasury Management and Escrow Services",
+   "title": "Senior Managing Director, Head of Treasury and Escrow Management",
    "source_url": "https://www.jackhenry.com/resources/case-studies/peapack-private-bank-trust-blends-boutique-service-with-robust-treasury-tools",
-   "verified": true,
+   "verified": false,
    "date_seen": "2026-12-09"
   },
   "team": [
@@ -170,7 +170,7 @@
     "name": "Carlos Pacheco",
     "title": "SVP, Head of Deposit and Treasury Operations",
     "source_url": "https://www.jackhenry.com/resources/case-studies/peapack-private-bank-trust-blends-boutique-service-with-robust-treasury-tools",
-    "verified": true,
+    "verified": false,
     "date_seen": "2026-12-09",
     "function": "Operations"
    }
@@ -280,8 +280,8 @@
    {
     "id": "n15",
     "headline": "0.93% / 10.70%",
-    "label": "ROA / ROE (annualized)",
-    "value": "0.93% / 10.70%; long-term targets 1.25%+ ROA and 14%+ ROE",
+    "label": "ROA / return on average common equity (annualized)",
+    "value": "0.93% ROA / 10.70% return on average common equity; long-term targets 1.25%+ ROA and 14%+ return on equity",
     "source_url": "https://www.sec.gov/Archives/edgar/data/1050743/000119312526434327/pgc-ex99_1.htm"
    },
    {
@@ -351,7 +351,7 @@
    },
    {
     "figure_id": "n15",
-    "text": "Annualized ROA was 0.93% and ROE 10.70%, below the long-term targets of 1.25%+ ROA and 14%+ ROE, so tie your product to how the bank plans to close that gap."
+    "text": "Annualized ROA was 0.93% and return on average common equity was 10.70%, below the long-term targets of 1.25%+ ROA and 14%+ return on equity, so tie your product to how the bank plans to close that gap."
    },
    {
     "figure_id": "n16",
