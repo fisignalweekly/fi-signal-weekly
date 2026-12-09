@@ -157,6 +157,11 @@
 .sp-quote p{margin:0}
 .sp-src{font-size:.85rem;color:var(--muted)}
 /* "On this page" jump list on institution pages (spec 14 section 6A) */
+/* Undo the global header-nav rules (nav{display:flex}; nav a{margin-left/color/padding}) for the jump list only.
+   .fi-toc (0,1,0) beats nav (0,0,1); nav.fi-toc a / nav.fi-toc .fi-list a (0,1,2 / 0,2,2) beat nav a (0,0,2) in every media query. */
+nav.fi-toc{display:block;align-items:stretch}
+nav.fi-toc a,nav.fi-toc .fi-list a{margin-left:0;color:var(--ink);font-weight:400;min-width:0;justify-content:start}
+nav.fi-toc .fi-list{width:100%}
 .fi-toc{margin:var(--sp-4) 0 0}
 .fi-toc .toc-label{margin:0 0 var(--sp-2);font-size:var(--fs-sm);font-weight:600;color:var(--muted)}
 .fi-toc .fi-list a{font-size:var(--fs-base);min-height:var(--tap)}
