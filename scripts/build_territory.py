@@ -365,7 +365,7 @@ def write_html(listed, as_of):
 
   {"".join(sections)}
 </main>
-<footer><div class="wrap">FI Signal Weekly · Institution data from FDIC BankFind and NCUA call reports; digital providers from public login-page scans. Verify before acting. Not affiliated with any regulator or vendor. · <a href="/">Board</a> · <a href="/fi/">Directory</a> · <a href="/about.html">About</a> · <a href="/#subscribe">Friday digest</a> · <a class="follow-x" href="https://x.com/FISignalWeekly" target="_blank" rel="noopener">Follow @FISignalWeekly</a></div></footer>
+<footer><div class="wrap">FI Signal Weekly · Institution data from FDIC BankFind and NCUA call reports; digital providers from public login-page scans. Verify before acting. Not affiliated with any regulator or vendor. · <a href="/">Board</a> · <a href="/fi/">Directory</a> · <a href="/issues/">Issues</a> · <a href="/about.html">About</a> · <a href="/#subscribe">Friday digest</a> · <a class="follow-x" href="https://x.com/FISignalWeekly" target="_blank" rel="noopener">Follow @FISignalWeekly</a></div></footer>
 {CF_BEACON}</body></html>
 """
     (ROOT / "territory/index.html").write_text(page, encoding="utf-8")

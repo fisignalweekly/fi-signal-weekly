@@ -2,6 +2,20 @@
 
 Production releases of the FI Signal Weekly site. Entries are dated in Eastern Time and listed newest first. Version numbers follow semantic versioning: the patch number increases for a fix, the minor number for a feature, and the major number for a breaking change.
 
+## v1.7.0 (2026-12-08, ET)
+
+Adds an Issues section with a page for each sent Friday issue and an index of all issues. Bank and credit union names in an issue link to their directory pages, tables turn into cards on phones, each issue has an "In this issue" list of its sections, and each issue ends with the signup form. Issues is in the header menu and every footer, and the archive address now goes to the Issues index.
+
+## v1.6.4 (2026-12-03, ET)
+
+The newsletter archive address now sends visitors to the existing issue archive instead of a not-found page
+
+## v1.6.0 (2026-12-03, ET)
+
+Adds an inline Friday digest signup form at the end of each institution page, with a reserved height so the layout stays stable and a fallback link if the form does not load.
+
+Raises the reserved card height between 415 and 819 pixels so the loaded form does not shift the page, and sets the section heading to the site ink color.
+
 ## v1.5.0 (2026-11-24, ET)
 
 Adds a public page for vendor platform notices, with dated facts, the vendor's own wording, and a filterable list of institutions from a login-page scan.
