@@ -34,6 +34,7 @@ OUT = "fi"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from trigger_types import TYPES as TYPE_LABEL, is_board_row  # one list of board types and labels
 import fi_sections as S
+import fi_profiles as P
 import build_benchmarks as BB
 TIERS = [("lt500m", "Under $500M", 0, 5e8), ("500m-1b", "$500M–$1B", 5e8, 1e9), ("1b-10b", "$1B–$10B", 1e9, 1e10),
          ("10b-50b", "$10B–$50B", 1e10, 5e10), ("50b+", "$50B+", 5e10, float("inf")), ("na", "Assets not reported", None, None)]
@@ -314,6 +315,7 @@ def build(files):
         with open(sp, newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f):
                 social.setdefault(r["fi_id"], {})[r["network"]] = r
+    profiles = P.load_profiles(ROOT, set(by_id))  # data/fi-profiles/<fi_id>.json: leadership, treasury, earnings
     strategy = S.load_strategy(ROOT)  # data/strategic_priorities.csv: published (fact-checked) rows only
     board_by_url = {(r["fi_id"], r["source_url"]): r["id"] for r in trig["rows"] if r.get("fi_id")}
 
@@ -472,6 +474,7 @@ def build(files):
                 + S.header_trend(cr, AS_OF) +
                 f'<dl class="facts">{dl}</dl>' + S.trend_section(cr, QS, AS_OF, x["charter_type"], bench) + S.peer_section(peer) +
                 provider_block(x, prov, board_by_url) +
+                P.profile_sections(profiles.get(x["id"])) +  # Leadership, Treasury team, Earnings (spec 14)
                 (S.strategy_section(strategy.get(x["id"], [])) if S.feature_on("strategic_priorities", showcase) else "") +
                 S.exec_section(rows, TYPE_LABEL) +
                 S.history_section(cr.get("hist"), rows, CLASS_LABEL, x["charter_type"], TYPE_LABEL) + hist +
@@ -488,7 +491,8 @@ def build(files):
             desc = (f'{x["name"]} is a {place} {cw}' + (f" with {a} in assets ({x['assets_as_of']} call report)" if a else "") +
                     f'. Charter, website and {"NCUA" if x["charter_type"] == "cu" else "FDIC"} record.')
         files[x["_path"].lstrip("/") + "index.html"] = page(title, desc, x["_path"], body, noindex=not x["_n"],
-                                                            extra_head=f'\n<link rel="stylesheet" href="/css/fi-v2.css?v={V}">',
+                                                            extra_head=f'\n<link rel="stylesheet" href="/css/fi-v2.css?v={V}">' +
+                                                            (f'\n<link rel="stylesheet" href="/css/fi-profile.css?v={PV}">' if P.profile_sections(profiles.get(x["id"])) else ""),
                                                             scripts=f'<script src="/js/fi-chart.js?v={V}" defer></script>\n')
 
     # state pages
@@ -592,12 +596,13 @@ def build(files):
 
 
 def main():
-    global V
+    global V, PV
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     try:
         V = asset_hash()
+        PV = P.css_hash(ROOT)
         files = {}
         stats = build(files)
     except (OSError, KeyError, ValueError) as ex:
@@ -644,5 +649,6 @@ def main():
 
 
 V = ""
+PV = ""
 if __name__ == "__main__":
     sys.exit(main())

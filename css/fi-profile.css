@@ -1,0 +1,54 @@
+/* Institution profile sections (scripts/fi_profiles.py; spec 14): Leadership, Treasury team, Earnings.
+   Linked only on /fi/ pages whose data/fi-profiles/<fi_id>.json has content. Mobile first; existing tokens only. */
+.org,.tre,.earn{margin-top:0}  /* spacing comes from .fi-page h2 (--sp-8 top) */
+.tre h3,.earn h3{font-size:var(--fs-base);font-weight:700;color:var(--ink);margin:var(--sp-6) 0 var(--sp-2)}
+.person-list,.figs,.takes{list-style:none;margin:0;padding:0;display:grid;gap:var(--sp-2)}
+.person{display:grid;grid-template-columns:1fr auto;column-gap:var(--sp-3);align-items:center;min-height:60px;
+  background:var(--card);border:1px solid var(--line);border-left:5px solid var(--navy-700);border-radius:var(--r-md);padding:var(--sp-2) var(--sp-3)}
+.p-txt{min-width:0}
+.fi-page .person p{margin:0;max-width:none;overflow-wrap:anywhere}
+.p-name{font-size:var(--fs-base);font-weight:700;color:var(--ink);line-height:var(--lh-snug)}
+.p-top .p-name{font-size:var(--fs-md)}
+.p-title{font-size:var(--fs-sm);line-height:1.45;color:var(--muted)}
+.src{display:inline-flex;align-items:center;justify-content:center;min-height:var(--tap);min-width:var(--tap);padding:0 var(--sp-2);
+  font-size:var(--fs-sm);color:var(--brand);text-decoration:underline;overflow-wrap:anywhere;text-align:center}
+.person .src{max-width:44vw}
+.src:focus-visible,details.more summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* Leadership: top card, then everyone else indented one level under a rail */
+.org-reports{margin:var(--sp-2) 0 0 var(--sp-4);padding-left:var(--sp-3);border-left:2px solid var(--chip)}
+details.more{margin:var(--sp-2) 0 0}
+details.more summary{min-height:var(--tap);display:flex;align-items:center;padding:0 var(--sp-3);font-weight:700;color:var(--brand);cursor:pointer}
+details.more > ul{margin-top:var(--sp-2)}
+/* Earnings: one column of tiles at every width; a paired takeaway sits inside its figure's tile */
+.earn-pd{margin:0 0 var(--sp-3)}
+.figs{gap:var(--sp-3)}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--sp-4)}
+.figs dl{margin:0}
+.figs dt{font-size:var(--fs-sm);color:var(--muted)}
+.figs dd{margin:0}
+.figs .v{font-size:1.625rem;font-weight:800;color:var(--ink);line-height:var(--lh-tight);overflow-wrap:anywhere;margin:var(--sp-1) 0}
+.figs .pd{font-size:var(--fs-sm);color:var(--muted)}
+.fig .src{margin-left:calc(-1 * var(--sp-2))}
+.fig-take{border-top:1px solid var(--line);margin-top:var(--sp-3);padding-top:var(--sp-3);display:grid;gap:var(--sp-2)}
+.fi-page .fig-take p{margin:0;max-width:60ch}
+.tk-label{font-size:var(--fs-sm);font-weight:700;color:var(--muted)}
+.tk{font-size:var(--fs-base);line-height:1.5;color:var(--ink)}
+/* What management said */
+.quotes{list-style:none;margin:0;padding:0;display:grid;gap:var(--sp-3)}
+.quotes figure{margin:0;border-left:3px solid var(--navy-700);padding-left:var(--sp-4)}
+.quotes blockquote{margin:0}
+.fi-page .quotes blockquote p{margin:0;max-width:60ch;font-size:var(--fs-base);line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
+.quotes figcaption{font-size:var(--fs-sm);color:var(--muted);margin-top:var(--sp-1)}
+.quotes .src{margin-left:calc(-1 * var(--sp-2))}
+@media(min-width:600px){
+  .org-reports .person-list,.tre .person-list:not(.tre-head){grid-template-columns:repeat(2,1fr)}
+  .org-reports{margin-left:0;padding-left:0;border-left:0;padding-top:var(--sp-6);position:relative}
+  .org-reports::before{content:"";position:absolute;top:0;left:var(--sp-6);height:var(--sp-6);border-left:2px solid var(--chip)}
+}
+@media(min-width:820px){
+  .person-list{gap:var(--sp-3)}
+  .figs .v{font-size:1.75rem}
+  .fig.has-take{display:grid;grid-template-columns:2fr 3fr;column-gap:var(--sp-4)}
+  .fig.has-take .fig-take{border-top:0;margin-top:0;padding-top:0;border-left:1px solid var(--line);padding-left:var(--sp-4);align-content:start}
+  .person .src{max-width:none}
+}

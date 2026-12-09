@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Profile sections (scripts/fi_profiles.py, spec 14): only sourced + verified records render, each with a source
+link; empty sections render nothing. Synthetic fixtures live only in this file. Run: python3 scripts/test_fi_profiles.py"""
+import os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fi_profiles as P
+
+U = "https://www.example.org/src"
+V = {"verified": True}
+per = lambda n, t, u=U, **k: dict(name=n, title=t, source_url=u, **V, **k)
+raw = {"fi_id": "test-1",
+       "leadership": [per("Test CFO", "Chief Financial Officer"), per("Test Chief", "President and Chief Executive Officer"),
+                      per("Test CFO", "Chief Financial Officer"),  # duplicate
+                      {"name": "No Source", "title": "Chief Missing Officer", "verified": True},
+                      per("Unverified", "COO") | {"verified": False}, {"name": "No Flag", "title": "CIO", "source_url": U},
+                      per("Bad Source", "CTO", "javascript:alert(1)"), per("No Title", "")],
+       "treasury": {"head": per("Test Head", "Head of Treasury Management"),
+                    "team": [per("P1", "Product Lead", function="product"), per("O1", "Ops Lead", function="ops"),
+                             per("Z1", "Zeta", function="zeta"), per("N1", "", function=""), per("A1", "Alpha", function="analytics")] +
+                            [per(f"S{i}", "Sales", function="Sales") for i in range(8)] + [{"name": "S9", "title": "Sales", "function": "sales"}]},
+       "earnings": {"period": "Q9 2099",
+                    "figures": [{"id": "m1", "label": "Test metric", "value": "1.0%", "source_url": U},
+                                {"id": "m2", "label": "Own period", "value": "$1", "period": "FY 2099", "source_url": U},
+                                {"id": "m3", "label": "Unsourced metric", "value": "2.0%"}],
+                    "takeaways": [{"figure_id": "m1", "text": "Paired takeaway one.", "source_url": "https://ignored.example/x"},
+                                  {"figure_id": "m1", "text": "Paired takeaway two."}, {"figure_id": "m3", "text": "On a dropped figure."},
+                                  {"figure_id": "nope", "text": "Unmatched takeaway."}, {"text": "Unpaired takeaway."}],
+                    "mgmt": [{"text": "Quote one.", "speaker": "Speaker A, CEO", "source_url": U}, {"text": "Quote two.", "source_url": U},
+                             {"text": "No source quote.", "speaker": "B"}] + [{"text": f"Q{i}.", "source_url": U} for i in range(3, 6)]}}
+
+p = P.clean_profile(raw)
+assert [x["name"] for x in p["leadership"]] == ["Test CFO", "Test Chief"], p["leadership"]
+assert [g["label"] for g in p["treasury"]["team"]] == ["Sales", "ops", "product", "analytics", "zeta", "Other"], [g["label"] for g in p["treasury"]["team"]]
+assert len(p["treasury"]["team"][0]["people"]) == 8 and p["treasury"]["team"][-1]["people"][0]["name"] == "N1"
+
+h = P.profile_sections(p)
+for bad in ("No Source", "Unverified", "No Flag", "Bad Source", "No Title", "javascript:", "Unsourced metric", "S9", "www.example",
+            "On a dropped figure", "Unmatched takeaway", "Unpaired takeaway", "ignored.example", "No source quote", "Key executives"):
+    assert bad not in h.replace(U, ""), bad
+# order: leadership, treasury, earnings; CEO is the top card even though listed second
+assert h.index('class="org"') < h.index('class="tre"') < h.index('class="earn"')
+assert re.search(r'p-top"><div class="p-txt"><p class="p-name">Test Chief', h)
+# treasury: head first, group of 8 -> 5 shown + details "Show 3 more in Sales"
+assert h.index("Test Head") < h.index("<h3>Sales")
+assert "Show 3 more in Sales" in h
+# every person and figure has a source link with domain text and aria-label
+cards = re.findall(r'<li class="person.*?</li>', h) + re.findall(r'<li><dl>.*?</li>', h)
+assert len(cards) == 2 + 1 + 13, len(cards)
+cards += re.findall(r'<li class="fig.*?</li>', h) + re.findall(r'<li><figure>.*?</li>', h)
+assert len(cards) == 16 + 2 + 5, len(cards)
+# takeaways inside their figure's tile, no link of their own; mgmt: 5 valid -> 4 shown + details
+m1 = re.search(r'<li class="fig has-take">.*?</li>', h).group(0)
+assert "Test metric" in m1 and "Paired takeaway one." in m1 and "Paired takeaway two." in m1 and m1.count('class="src"') == 1
+assert "What management said" in h and "<blockquote><p>Quote one.</p></blockquote><figcaption>Speaker A, CEO</figcaption>" in h
+assert "Show 1 more</summary>" in h and h.count("<details") == 2
+for c in cards:
+    assert re.search(r'<a class="src" href="https://[^"]+" target="_blank" rel="noopener nofollow" aria-label="Source for [^"]+: example\.org, opens in a new tab">example\.org ', c), c
+assert h.index("Test metric") < h.index("1.0%") < h.index("Q9 2099</dd>") < h.index("Paired takeaway one")
+assert '<dd class="pd">Q9 2099</dd>' in h and '<dd class="pd">FY 2099</dd>' in h
+assert "&lt;b&gt;" in P.leadership_section(P.clean_profile({"leadership": [per("<b>", "CEO")]}))
+# one valid mgmt item: no "What management said"
+one = P.earnings_section(P.clean_profile({"earnings": {"period": "Q1", "figures": [{"label": "L", "value": "V", "source_url": U}],
+                                                       "mgmt": [{"text": "Only one.", "source_url": U}]}}))
+assert one and "What management said" not in one and "Only one." not in one and "What this means" not in one
+# group of 6 shows all, no details
+six = P.treasury_section(P.clean_profile({"treasury": {"team": [per(f"x{i}", "t", function="sales") for i in range(6)]}}))
+assert "<details" not in six and six.count('class="person"') == 6
+# empty / invalid data: no section at all
+for empty in (None, {}, {"fi_id": "x"}, {"leadership": [], "treasury": {"head": None, "team": []}, "earnings": {"figures": []}},
+              {"leadership": [{"name": "A", "title": "B", "source_url": U}]}, {"treasury": {"head": per("H", "")}},
+              {"earnings": {"period": "Q1", "figures": [{"label": "L", "value": "V"}]}},
+              {"earnings": {"figures": [{"label": "L", "value": "V", "source_url": U}]}}):  # no period anywhere
+    assert P.profile_sections(P.clean_profile(empty)) == "", empty
+print("ok: fi_profiles sections render sourced, verified records only and hide when empty")
