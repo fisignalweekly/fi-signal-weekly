@@ -9,7 +9,7 @@ Field mapping (research file -> profile):
   treasury_lob.leader                         -> treasury.head
   treasury_lob.team[]                         -> treasury.team[]  (function bucketed: sales / operations / product, else as given)
   earnings.latest_quarter / key_numbers[] / management_quotes[] -> earnings.period / figures[] / mgmt[] (see map_earnings)
-  person.status == "verified"                 -> verified: true (anything else: verified: false, never rendered)
+  person.status / person.verified              -> verified: true only if no field marks it unverified (is_verified)
   person.sources[]                            -> source_url: first non-LinkedIn http(s) source, else the first source
   research_meta.compiled                      -> date_seen
 Notes, start dates, reports_to text, open roles, products, vendors and metrics are not imported. Values are copied
@@ -38,6 +38,18 @@ def pick_source(p):
     return next((s for s in srcs if not _FP.is_linkedin(s)), "")  # never a LinkedIn URL; "" drops the item at build
 
 
+def is_verified(p):
+    """Strict: verified only if at least one of the two fields marks it verified and neither marks it otherwise.
+    `verified` must be true when present; `status` must be exactly "verified" when present (a note such as
+    "verified (third-party ...)" does not count)."""
+    marks = []
+    if "verified" in p:
+        marks.append(p["verified"] is True)
+    if "status" in p:
+        marks.append(isinstance(p["status"], str) and p["status"].strip().lower() == "verified")
+    return bool(marks) and all(marks)
+
+
 def bucket(fn):
     """First function keyword in the text wins: 'Sales leadership + product' -> Sales."""
     low = (fn or "").lower()
@@ -51,7 +63,7 @@ def person(p, seen, with_function=False):
     if not pick_source(p):
         return None  # LinkedIn-only or no source: not imported
     out = {"name": p.get("name") or "", "title": p.get("title") or "", "source_url": pick_source(p),
-           "verified": p.get("status") == "verified" or p.get("verified") is True}
+           "verified": is_verified(p)}
     if seen:
         out["date_seen"] = seen
     if with_function:
