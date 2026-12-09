@@ -198,3 +198,14 @@ for f in ("sitemap.xml", "llms.txt"):
     if os.path.exists(fp):
         assert "fi-toc" not in open(fp, encoding="utf-8").read() and "#sig-h" not in open(fp, encoding="utf-8").read()
 print(f"ok: jump list on {len(pages)} institution pages, links match h2 ids in order, placed before facts")
+
+# Strict verified rule (Editor, Dec 9): no field may mark a record unverified
+for rec, want in (({"status": "verified"}, True), ({"verified": True}, True), ({"status": "verified", "verified": True}, True),
+                  ({"status": "verified", "verified": False}, False), ({"status": "unverified", "verified": True}, False),
+                  ({"status": "unverified"}, False), ({"verified": False}, False), ({}, False),
+                  ({"status": "verified (third-party only)"}, False), ({"status": "unverified (LinkedIn post)"}, False)):
+    assert IMP.is_verified(rec) == want, rec
+conf = IMP.person({"name": "Conflict", "title": "CFO", "sources": [U], "status": "verified", "verified": False}, "")
+assert conf["verified"] is False
+assert not P.clean_profile({"leadership": [conf]})["leadership"]
+print("ok: strict verified rule, conflicting fields are unverified")
