@@ -32,6 +32,14 @@ def _s(v):
     return re.sub(r"\s+", " ", v).strip() if isinstance(v, str) else ""
 
 
+# Personal contact details never render: a record whose text carries an email address or phone number is dropped.
+CONTACT_RE = re.compile(r"mailto:|tel:|[\w.+-]+@[\w-]+\.[\w.-]+|\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b", re.I)
+
+
+def _contact(*vals):
+    return any(CONTACT_RE.search(v or "") for v in vals)
+
+
 def _url(v):
     v = _s(v)
     try:
@@ -53,6 +61,8 @@ def clean_person(p, need_title=True):
     out = {"name": _s(p.get("name")), "title": _s(p.get("title")), "source_url": _url(p.get("source_url")),
            "date_seen": _s(p.get("date_seen")), "reports_to": _s(p.get("reports_to")), "function": _s(p.get("function"))}
     if not out["name"] or not out["source_url"] or (need_title and not out["title"]):
+        return None
+    if _contact(out["name"], out["title"], out["reports_to"], out["function"]):
         return None
     return out
 
@@ -97,15 +107,15 @@ def clean_profile(d):
             continue
         c = {"id": _s(f.get("id")), "label": _s(f.get("label")), "value": _s(f.get("value")), "period": _s(f.get("period")),
              "source_url": _url(f.get("source_url")), "takeaways": []}
-        if c["label"] and c["value"] and c["source_url"] and (c["period"] or period):
+        if c["label"] and c["value"] and c["source_url"] and (c["period"] or period) and not _contact(c["label"], c["value"]):
             figs.append(c)
     by_id = {f["id"]: f for f in figs if f["id"]}
     for x in lst(en.get("takeaways")):  # paired by figure_id; unmatched or unpaired takeaways are dropped
-        if isinstance(x, dict) and _s(x.get("text")) and _s(x.get("figure_id")) in by_id:
+        if isinstance(x, dict) and _s(x.get("text")) and _s(x.get("figure_id")) in by_id and not _contact(_s(x.get("text"))):
             by_id[_s(x.get("figure_id"))]["takeaways"].append(_s(x.get("text")))
     mgmt = []
     for x in lst(en.get("mgmt")):
-        if isinstance(x, dict) and _s(x.get("text")) and _url(x.get("source_url")):
+        if isinstance(x, dict) and _s(x.get("text")) and _url(x.get("source_url")) and not _contact(_s(x.get("text")), _s(x.get("speaker"))):
             mgmt.append({"text": _s(x.get("text")), "speaker": _s(x.get("speaker")), "source_url": _url(x.get("source_url"))})
     if figs:
         out["earnings"] = {"period": period, "figures": figs, "mgmt": mgmt if len(mgmt) >= MGMT_MIN else []}

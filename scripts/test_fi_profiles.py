@@ -71,4 +71,22 @@ for empty in (None, {}, {"fi_id": "x"}, {"leadership": [], "treasury": {"head": 
               {"earnings": {"period": "Q1", "figures": [{"label": "L", "value": "V"}]}},
               {"earnings": {"figures": [{"label": "L", "value": "V", "source_url": U}]}}):  # no period anywhere
     assert P.profile_sections(P.clean_profile(empty)) == "", empty
+# personal contact details never render: synthetic records carrying them are dropped
+leak = P.clean_profile({"leadership": [per("Mail Person", "CEO, jane.doe@example.org"), per("Phone Person", "CFO (616) 555-0100"),
+                                       per("Tel Person", "COO", "tel:+16165550100"), per("Mailto Person", "CIO", "mailto:a@example.org")],
+                        "treasury": {"team": [per("T1", "Sales, call 616.555.0100", function="sales")]},
+                        "earnings": {"period": "Q1", "figures": [{"label": "L", "value": "V", "source_url": U}],
+                                     "mgmt": [{"text": "Email me at x@example.org", "source_url": U}, {"text": "ok", "source_url": U}]}})
+assert not leak["leadership"] and not leak["treasury"] and len(leak["earnings"]["mgmt"]) == 0
+CONTACT = re.compile(r"tel:|mailto:|[\w.+-]+@[\w-]+\.[a-z]{2,}|\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b", re.I)
+assert not CONTACT.search(P.profile_sections(p))
+# the real profile files: no contact pattern in rendered sections, every person/figure/quote has an http(s) source
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+for fid, prof in P.load_profiles(ROOT).items():
+    out = P.profile_sections(prof)
+    m = CONTACT.search(out)
+    assert not m, (fid, m and out[max(0, m.start() - 80):m.end() + 20])
+    items = re.findall(r'<li class="person.*?</li>|<li class="fig.*?</li>|<li><figure>.*?</li>', out)
+    assert all(re.search(r'class="src" href="https?://', x) for x in items), fid
+    print(f"  {fid}: {len(items)} rendered items, all sourced, no contact details")
 print("ok: fi_profiles sections render sourced, verified records only and hide when empty")
