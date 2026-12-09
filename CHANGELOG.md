@@ -2,6 +2,10 @@
 
 Production releases of the FI Signal Weekly site. Entries are dated in Eastern Time and listed newest first. Version numbers follow semantic versioning: the patch number increases for a fix, the minor number for a feature, and the major number for a breaking change.
 
+## v1.8.0 (2026-12-09, ET)
+
+Institution pages can now show three new sections from a per-institution profile file: Leadership (the current executive team), Treasury team (the treasury lead first, then the team by function) and Earnings (latest-quarter figures and what management said). Every person, figure and quote links to its public source, only verified records appear, personal contact details never appear, and a section with no data is left out entirely. Piloted on two institution pages. The Key executives heading is renamed Leadership changes. Contact links now use the public address, and validation fails on any other contact address.
+
 ## v1.5.0 (2026-11-24, ET)
 
 Adds a public page for vendor platform notices, with dated facts, the vendor's own wording, and a filterable list of institutions from a login-page scan.
