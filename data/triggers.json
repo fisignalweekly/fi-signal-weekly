@@ -10436,6 +10436,24 @@
       "added": "2026-12-08",
       "summary": "ODNB Financial Corporation of Tysons Corner, Virginia, said on December 8, 2026 that it completed its previously announced merger with National Capital Bancorp, Inc. as of December 8, 2026, and that in connection with the closing ODNB changed its name to National Capital Bancorp, Inc.; immediately following the holding company merger, Old Dominion National Bank merged with and into The National Capital Bank of Washington, which continues as the surviving bank, and the combined bank had $2.5 billion in total assets at September 30, 2026, per the release.",
       "source_url": "https://www.prnewswire.com/news-releases/odnb-financial-corporation-completes-merger-and-rebrands-as-national-capital-bancorp-inc-302959872.html"
+    },
+    {
+      "id": "t606",
+      "type": "merger",
+      "institution": "Tri-County Bancorp, Inc. (Tri-County Bank) / Mayville Financial Corp. (Mayville State Bank)",
+      "state": "MI",
+      "date": "2026-05-07",
+      "added": "2026-05-07",
+      "summary": "Tri-County Bancorp, Inc. and Mayville Financial Corp. announced a definitive agreement for Mayville to merge into Tri-County, with the combined bank operating under the Tri-County brand.",
+      "source_url": "https://www.prnewswire.com/news-releases/tri-county-bancorp-inc-and-mayville-financial-corp-announce-merger-agreement-302765579.html",
+      "backfill": true,
+      "fi_id": "fdic-977",
+      "fi_name": "Tri-County Bank",
+      "charter_type": "bank",
+      "fi_assets_usd": 638618000,
+      "fi_assets_as_of": "2026Q2",
+      "fi_assets_date": "2026-06-30",
+      "fi_match": "holding_company"
     }
   ]
 }

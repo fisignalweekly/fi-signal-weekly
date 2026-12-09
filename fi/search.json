@@ -2140,7 +2140,7 @@
 ["TX","the-state-national-bank-of-big-spring","The State National Bank of Big Spring","Big Spring",0,640,0,""],
 ["OK","first-bank-of-owasso","First Bank of Owasso","Owasso",0,639,0,""],
 ["MO","verimore-bank","Verimore Bank","Brookfield",0,639,0,""],
-["MI","tri-county-bank","Tri-County Bank","Brown City",0,639,0,""],
+["MI","tri-county-bank","Tri-County Bank","Brown City",0,639,1,"Tri-County Bancorp, Inc. (Tri-County Bank)"],
 ["WA","our-community-cu","Our Community","Shelton",1,638,0,"Community Financial Center Community Mortgage Center OURCU"],
 ["MA","oneunited-bank","OneUnited Bank","Boston",0,638,0,""],
 ["TX","american-state-bank","American State Bank","Arp",0,638,0,""],
