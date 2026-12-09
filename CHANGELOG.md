@@ -6,6 +6,8 @@ Production releases of the FI Signal Weekly site. Entries are dated in Eastern T
 
 Institution pages can now show three new sections from a per-institution profile file: Leadership (the current executive team), Treasury team (the treasury lead first, then the team by function) and Earnings (latest-quarter figures and what management said). Every person, figure and quote links to its public source, only verified records appear, personal contact details never appear, and a section with no data is left out entirely. Piloted on two institution pages. The Key executives heading is renamed Leadership changes. Contact links now use the public address, and validation fails on any other contact address.
 
+Adds an "On this page" jump list to institution pages with four or more sections, giving one tap to Signals and every other section. On phones under 600px wide, Earnings shows the first 3 figures with their takeaways and puts the rest under "Show more figures"; wider screens still show 6.
+
 ## v1.5.0 (2026-11-24, ET)
 
 Adds a public page for vendor platform notices, with dated facts, the vendor's own wording, and a filterable list of institutions from a login-page scan.

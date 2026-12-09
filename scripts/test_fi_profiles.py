@@ -152,3 +152,49 @@ assert '<dd class="v">2.0%</dd>' in tiles[1] and "Takeaway for two." in tiles[1]
 assert "Unmatched takeaway." not in out
 assert out.count("<blockquote>") == 4 and "<details" not in out.split("What management said")[1]
 print("ok: key_numbers import keeps headlines and takeaways; takeaways render in their figure's tile")
+
+# Spec 14 section 6.2 phone fold: 16 figures -> under 600px 3 visible + "Show 13 more figures"; 600px and up 6 + 10
+import import_fi_profile as _I  # noqa: F401
+fx = [dict(id=f"n{i}", label=f"Metric {i}", value=f"detail {i}", headline=f"${i}B", source_url=U) for i in range(1, 17)]
+eh = P.earnings_section(P.clean_profile({"earnings": {"period": "Q1", "figures": fx}}))
+sm, lg = eh.split('<div class="figs-lg">')
+assert '<div class="figs-sm">' in sm
+cnt = lambda x: (x.split("<details")[0].count('<li class="fig'), x.split("<details")[1].count('<li class="fig') if "<details" in x else 0, re.findall(r"<summary>([^<]+)", x))
+assert cnt(sm) == (3, 13, ["Show 13 more figures"]), cnt(sm)
+assert cnt(lg) == (6, 10, ["Show 10 more figures"]), cnt(lg)
+for n, want_two in ((3, False), (4, True), (6, True), (7, True), (8, True)):
+    o = P.earnings_section(P.clean_profile({"earnings": {"period": "Q1", "figures": fx[:n]}}))
+    assert ('figs-sm' in o) == want_two, n
+css = open(os.path.join(ROOT, "css", "fi-profile.css")).read()
+assert ".figs-lg{display:none}" in css and "@media(min-width:600px){.figs-sm{display:none}.figs-lg{display:block}}" in css
+print("ok: earnings phone fold 3 / wide 6")
+
+# Spec 14 section 6A jump list, built by scripts/build_directory.toc_nav
+import build_directory as BD
+body = ('<h1>X</h1><p class="fi-sub">s</p><h2 id="fin-h">Assets, deposits &amp; loans</h2><h2 id="org-h">Leadership <span class="count-pill">21</span></h2>'
+        '<h2 id="sig-h">Signals <span class="count-pill">2</span></h2><h2 id="sim-h">Similar institutions</h2>')
+nav = BD.toc_nav(body)
+assert nav.startswith('<nav class="fi-toc" aria-label="On this page">') and "On this page</p>" in nav
+assert re.findall(r'href="#([^"]+)"', nav) == ["fin-h", "org-h", "sig-h", "sim-h"]
+assert re.findall(r'<span class="nm">(.*?)</span>', nav) == ["Assets, deposits &amp; loans", "Leadership", "Signals", "Similar institutions"]
+assert BD.toc_nav('<h2 id="a">A</h2><h2 id="b">B</h2><h2 id="c">C</h2>') == ""
+assert BD.toc_nav('<h2 id="a">A</h2><h2 id="b">B</h2><h2 id="c">C</h2><h2>No id</h2>') == ""
+import glob
+pages = [p for p in glob.glob(os.path.join(ROOT, "fi", "*", "*", "index.html")) if '<article class="fi-page">' in open(p, encoding="utf-8").read()]
+bad = 0
+for p in pages:
+    h = open(p, encoding="utf-8").read()
+    art = h[h.index("<article"):h.index("</article>")]
+    ids = [m.group(1) for m in re.finditer(r'<h2\b[^>]*\bid="([^"]+)"', art)]
+    n_h2 = len(re.findall(r"<h2\b", art))
+    m = re.search(r'<nav class="fi-toc".*?</nav>', h, re.S)
+    if (m is not None) != (n_h2 >= 4) or (m and re.findall(r'href="#([^"]+)"', m.group(0)) != ids) or len(ids) != n_h2:
+        bad += 1
+    if m and not (h.index("<h1") < m.start() < h.index('<dl class="facts"')):
+        bad += 1
+assert pages and bad == 0, bad
+for f in ("sitemap.xml", "llms.txt"):
+    fp = os.path.join(ROOT, f)
+    if os.path.exists(fp):
+        assert "fi-toc" not in open(fp, encoding="utf-8").read() and "#sig-h" not in open(fp, encoding="utf-8").read()
+print(f"ok: jump list on {len(pages)} institution pages, links match h2 ids in order, placed before facts")
