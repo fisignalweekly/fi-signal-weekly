@@ -16,6 +16,8 @@ Notes, start dates, reports_to text, open roles, products, vendors and metrics a
 as given; nothing is filled in. Only the fields above are written, so the profile file carries no research notes.
 """
 import json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fi_profiles as _FP
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FN_KEYS = [("sales", "Sales"), ("relationship", "Sales"), ("operation", "Operations"), ("ops", "Operations"), ("product", "Product")]
@@ -33,8 +35,7 @@ def fi_id(fi):
 
 def pick_source(p):
     srcs = [s for s in (p.get("sources") or ([p["source_url"]] if p.get("source_url") else [])) if isinstance(s, str) and re.match(r"https?://", s)]
-    first_party = [s for s in srcs if "linkedin.com" not in s.lower()]
-    return (first_party or srcs or [""])[0]
+    return next((s for s in srcs if not _FP.is_linkedin(s)), "")  # never a LinkedIn URL; "" drops the item at build
 
 
 def bucket(fn):
@@ -47,6 +48,8 @@ def bucket(fn):
 def person(p, seen, with_function=False):
     if not isinstance(p, dict):
         return None
+    if not pick_source(p):
+        return None  # LinkedIn-only or no source: not imported
     out = {"name": p.get("name") or "", "title": p.get("title") or "", "source_url": pick_source(p),
            "verified": p.get("status") == "verified" or p.get("verified") is True}
     if seen:
@@ -69,15 +72,18 @@ def map_earnings(en):
         return None
     pick = lambda d, ks: {k: d[k] for k in ks if isinstance(d, dict) and d.get(k) not in (None, "")}
     if "figures" in en:
-        return {"period": en.get("period") or "", "figures": [pick(f, ("id", "label", "value", "period", "source_url")) for f in en["figures"]],
+        return {"period": en.get("period") or "", "figures": [pick(f, ("id", "headline", "label", "value", "period", "source_url")) for f in en["figures"]],
                 "takeaways": [pick(t, ("figure_id", "text")) for t in en.get("takeaways") or []],
                 "mgmt": [pick(m, ("text", "speaker", "source_url")) for m in en.get("mgmt") or []]}
     m = re.match(r"\s*(Q[1-4] \d{4})\b", en.get("latest_quarter") or "")
-    figs = [{"id": f"n{i + 1}", "label": k.get("metric") or "", "value": k.get("value") or "", "source_url": _first_url(k.get("source"))}
+    figs = [{"id": k.get("id") or f"n{i + 1}", "headline": k.get("headline") or k.get("short_value") or "",
+             "label": k.get("metric") or "", "value": k.get("value") or "", "source_url": _first_url(k.get("source"))}
             for i, k in enumerate(en.get("key_numbers") or []) if isinstance(k, dict)]
     mgmt = [{"text": q.get("quote") or "", "speaker": q.get("speaker") or "", "source_url": _first_url(q.get("source"))}
             for q in en.get("management_quotes") or [] if isinstance(q, dict)]
-    return {"period": m.group(1) if m else "", "figures": figs, "takeaways": [], "mgmt": mgmt}
+    takes = [{"figure_id": t.get("figure_id") or "", "text": t.get("text") or ""}
+             for t in en.get("takeaways") or [] if isinstance(t, dict)]
+    return {"period": m.group(1) if m else "", "figures": figs, "takeaways": takes, "mgmt": mgmt}
 
 
 def convert(d):

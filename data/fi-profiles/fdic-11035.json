@@ -173,62 +173,6 @@
     "verified": true,
     "date_seen": "2026-12-09",
     "function": "Operations"
-   },
-   {
-    "name": "Tammy Varelis",
-    "title": "Managing Director, Treasury Management Sales Officer",
-    "source_url": "https://linkedin.com/in/tammy-varelis-b68371135",
-    "verified": false,
-    "date_seen": "2026-12-09",
-    "function": "Sales"
-   },
-   {
-    "name": "Sharon Kane",
-    "title": "Managing Director, Treasury Management Sales",
-    "source_url": "https://linkedin.com/in/sharon-kane-1b496215",
-    "verified": false,
-    "date_seen": "2026-12-09",
-    "function": "Sales"
-   },
-   {
-    "name": "Alexander Levajac",
-    "title": "VP, Treasury Management Sales",
-    "source_url": "https://linkedin.com/in/alexander-levajac-696b85274",
-    "verified": false,
-    "date_seen": "2026-12-09",
-    "function": "Sales"
-   },
-   {
-    "name": "Zainab Jaffri",
-    "title": "AVP, Treasury Management Sales",
-    "source_url": "https://linkedin.com/in/zainabjaffri",
-    "verified": false,
-    "date_seen": "2026-12-09",
-    "function": "Sales"
-   },
-   {
-    "name": "Joanna Rochacewicz",
-    "title": "AVP, Treasury Management Sales",
-    "source_url": "https://www.linkedin.com/posts/joanna-rochacewicz-214181153_im-thrilled-to-share-that-ive-recently-activity-7336747652358791168-nALB",
-    "verified": false,
-    "date_seen": "2026-12-09",
-    "function": "Sales"
-   },
-   {
-    "name": "Derek Diefenderfer",
-    "title": "Treasury Management Operations Specialist II",
-    "source_url": "https://linkedin.com/in/derek-diefenderfer-38743716b",
-    "verified": false,
-    "date_seen": "2026-12-09",
-    "function": "Operations"
-   },
-   {
-    "name": "Leah Cote",
-    "title": "Treasury Management Onboarding Specialist",
-    "source_url": "https://linkedin.com/in/leah-cote",
-    "verified": false,
-    "date_seen": "2026-12-09",
-    "function": "Implementation / onboarding"
    }
   ]
  },
@@ -237,96 +181,112 @@
   "figures": [
    {
     "id": "n1",
+    "headline": "",
     "label": "Total assets",
     "value": "$8.5B (Sep 30, 2026)",
     "source_url": "https://www.sec.gov/Archives/edgar/data/1050743/000119312526434327/pgc-ex99_1.htm"
    },
    {
     "id": "n2",
+    "headline": "",
     "label": "Total deposits",
     "value": "$7.36B; +$301M QoQ (17% annualized); +$796M YoY",
     "source_url": "https://www.sec.gov/Archives/edgar/data/1050743/000119312526434327/pgc-ex99_1.htm"
    },
    {
     "id": "n3",
+    "headline": "",
     "label": "Noninterest-bearing demand deposits",
     "value": "$1.556B (Q2 $1.624B, Q3 2025 $1.323B); +18% YoY per CEO; +$232M YoY = 29% of deposit growth",
     "source_url": "https://www.sec.gov/Archives/edgar/data/1050743/000119312526434327/pgc-ex99_1.htm"
    },
    {
     "id": "n4",
+    "headline": "",
     "label": "Money market deposits",
     "value": "$1.670B (Q2 $1.449B)",
     "source_url": "https://www.sec.gov/Archives/edgar/data/1050743/000119312526434327/pgc-ex99_1.htm"
    },
    {
     "id": "n5",
+    "headline": "",
     "label": "Total loans",
     "value": "$7.1B; +$403M QoQ (24% annualized); +$1.1B YoY",
     "source_url": "https://www.sec.gov/Archives/edgar/data/1050743/000119312526434327/pgc-ex99_1.htm"
    },
    {
     "id": "n6",
+    "headline": "",
     "label": "C&I loans and leases",
     "value": "$3.1B, 43% of portfolio; +$409M YoY (+15%)",
     "source_url": "https://www.sec.gov/Archives/edgar/data/1050743/000119312526434327/pgc-ex99_1.htm"
    },
    {
     "id": "n7",
+    "headline": "",
     "label": "Net interest margin",
     "value": "3.34% (Q2 3.32%; Q3 2025 2.81%)",
     "source_url": "https://www.sec.gov/Archives/edgar/data/1050743/000119312526434327/pgc-ex99_1.htm"
    },
    {
     "id": "n8",
+    "headline": "",
     "label": "Net interest income",
     "value": "$67.5M, +33% YoY",
     "source_url": "https://www.sec.gov/Archives/edgar/data/1050743/000119312526434327/pgc-ex99_1.htm"
    },
    {
     "id": "n9",
+    "headline": "",
     "label": "Total revenue",
     "value": "$87.5M, +24% YoY; tenth straight quarter of growth",
     "source_url": "https://www.sec.gov/Archives/edgar/data/1050743/000119312526434327/pgc-ex99_1.htm"
    },
    {
     "id": "n10",
+    "headline": "",
     "label": "Wealth management fee income",
     "value": "$17.3M, 20% of revenue; AUM/AUA $13.6B (+6% YoY); $346M gross inflows",
     "source_url": "https://www.sec.gov/Archives/edgar/data/1050743/000119312526434327/pgc-ex99_1.htm"
    },
    {
     "id": "n11",
+    "headline": "",
     "label": "Total other (fee) income",
     "value": "$20.0M (Q2 $22.1M); CFO comfortable at ~$21M/quarter going forward",
     "source_url": "https://www.sec.gov/Archives/edgar/data/1050743/000119312526434327/pgc-ex99_1.htm"
    },
    {
     "id": "n12",
+    "headline": "",
     "label": "Operating expenses / efficiency",
     "value": "$55.1M, -1% QoQ, +5% YoY; GAAP efficiency ratio 63.03%",
     "source_url": "https://www.sec.gov/Archives/edgar/data/1050743/000119312526434327/pgc-ex99_1.htm"
    },
    {
     "id": "n13",
+    "headline": "",
     "label": "Pre-provision net revenue",
     "value": "$32.3M (Q2 $30.4M; Q3 2025 $18.4M)",
     "source_url": "https://www.sec.gov/Archives/edgar/data/1050743/000119312526434327/pgc-ex99_1.htm"
    },
    {
     "id": "n14",
+    "headline": "",
     "label": "Net income to common / EPS",
     "value": "$18.5M, $0.99 diluted",
     "source_url": "https://www.sec.gov/Archives/edgar/data/1050743/000119312526434327/pgc-ex99_1.htm"
    },
    {
     "id": "n15",
+    "headline": "",
     "label": "ROA / ROE (annualized)",
     "value": "0.93% / 10.70%; long-term targets 1.25%+ ROA and 14%+ ROE",
     "source_url": "https://www.sec.gov/Archives/edgar/data/1050743/000119312526434327/pgc-ex99_1.htm"
    },
    {
     "id": "n16",
+    "headline": "",
     "label": "Loan-to-deposit ratio; liquidity",
     "value": "96%; on+off-balance-sheet liquidity $5.3B; short-term borrowings +$206M in Q3",
     "source_url": "https://www.sec.gov/Archives/edgar/data/1050743/000119312526434327/pgc-ex99_1.htm"
