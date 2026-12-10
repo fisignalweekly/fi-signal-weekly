@@ -35,6 +35,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from trigger_types import TYPES as TYPE_LABEL, is_board_row  # one list of board types and labels
 import fi_sections as S
 import fi_profiles as P
+import site_nav as N
 import build_benchmarks as BB
 TIERS = [("lt500m", "Under $500M", 0, 5e8), ("500m-1b", "$500M–$1B", 5e8, 1e9), ("1b-10b", "$1B–$10B", 1e9, 1e10),
          ("10b-50b", "$10B–$50B", 1e10, 5e10), ("50b+", "$50B+", 5e10, float("inf")), ("na", "Assets not reported", None, None)]
@@ -158,17 +159,16 @@ def page(title, desc, path, body, noindex=False, extra_head="", scripts=""):
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
-<link rel="stylesheet" href="/css/style.css?v={V}">{extra_head}
+<link rel="stylesheet" href="/css/style.css?v={V}">
+{N.head_tag(NV)}{extra_head}
 </head><body class="dir">
-<header class="site"><div class="wrap">
-  <a class="logo" href="/"><img class="mark" src="/img/mark-64.png" width="32" height="32" alt="">FI Signal <span>Weekly</span></a>
-  <nav><a href="/#board">Board</a><a class="nav-dir" href="/fi/">Directory</a><a class="nav-opt" href="/about.html">About</a><a class="follow-x" href="https://x.com/FISignalWeekly" target="_blank" rel="noopener" aria-label="Follow @FISignalWeekly on X"><svg class="x-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span class="fx-text">Follow @FISignalWeekly</span></a></nav>
-</div></header>
+{NAV_HTML}
 <main class="wrap">
 {body}
 </main>
 <footer><div class="wrap">FI Signal Weekly · Institution data from FDIC BankFind and NCUA call reports; signals from public sources. Verify before acting. Not affiliated with any regulator or vendor. · <a href="/">Board</a> · <a href="/fi/">Directory</a> · <a href="/about.html">About</a> · <a href="/#subscribe">Friday digest</a> · <a class="follow-x" href="https://x.com/FISignalWeekly" target="_blank" rel="noopener">Follow @FISignalWeekly</a></div></footer>
-{scripts}{CF_BEACON}</body></html>
+{scripts}{N.script_tag(NV)}
+{CF_BEACON}</body></html>
 """
 
 
@@ -344,6 +344,13 @@ def build(files):
             x["_slug"] = s
             x["_n"] = sum(1 for r in sigs.get(x["id"], []) if is_board_row(r))  # board signals: drive indexing, sitemap, counts
             x["_tier"] = tier_of(x["total_assets"])
+    global NAV_HTML
+    full = sorted(([x["name"], x["_path"], f'{x["city"]}, {x["state"]}'] for x in inst if P.profile_sections(profiles.get(x["id"]))), key=lambda t: t[0])
+    NAV_HTML = N.header(len(inst), full)
+    files[N.PROFILES_JSON] = json.dumps(full, ensure_ascii=False, indent=0) + "\n"
+    for hand in ("index.html", "about.html"):  # hand-built pages: only the shared header, its stylesheet and script are rewritten
+        with open(os.path.join(ROOT, hand), encoding="utf-8") as f:
+            files[hand] = N.apply(f.read(), len(inst), full)
     by_assets = lambda x: (-(x["total_assets"] if x["total_assets"] != "" else -1), x["name"])
     tier_name = dict((t[0], t[1]) for t in TIERS)
 
@@ -568,8 +575,8 @@ def build(files):
             '<ul class="fi-list" id="fs-results" hidden></ul><p id="fs-more-wrap" hidden><button id="fs-more" class="ghost" type="button">Show more</button></p></section>'
             f'<section id="fs-default"><h2>Latest signals <span class="count-pill">{len(with_sig)} institutions</span></h2><p class="note">Institutions with signals on the board, most recent first.</p>'
             '<ul class="fi-list">' + "".join(fi_li(x, True) for x in with_sig) + "</ul>"
-            f'<h2>By asset size</h2><ul class="fi-list fi-grid">{tiers_html}</ul>'
-            f'<h2>By state</h2><ul class="fi-list fi-grid">{states_html}</ul></section>')
+            f'<h2 id="by-assets">By asset size</h2><ul class="fi-list fi-grid">{tiers_html}</ul>'
+            f'<h2 id="by-state">By state</h2><ul class="fi-list fi-grid">{states_html}</ul></section>')
     files["fi/index.html"] = page("US bank & credit union directory | FI Signal Weekly",
                                   f"Search {len(inst):,} US banks and credit unions: charter, call report assets, website, FDIC or NCUA record, and every buying-window signal from public sources.",
                                   "/fi/", body, scripts=f'<script src="/js/fi-search.js?v={V}"></script>\n')
@@ -615,13 +622,14 @@ def toc_nav(body):
 
 
 def main():
-    global V, PV
+    global V, PV, NV
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     try:
         V = asset_hash()
         PV = P.css_hash(ROOT)
+        NV = N.version(ROOT)
         files = {}
         stats = build(files)
     except (OSError, KeyError, ValueError) as ex:
@@ -669,5 +677,7 @@ def main():
 
 V = ""
 PV = ""
+NV = ""
+NAV_HTML = ""
 if __name__ == "__main__":
     sys.exit(main())

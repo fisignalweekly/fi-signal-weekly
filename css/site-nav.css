@@ -1,0 +1,47 @@
+/* Site header (spec 15 option A): phone Menu (full screen, native <details>) and desktop Signals / Directory dropdowns.
+   Loads after style.css. Scoped to header.site.sn so pages that keep the older header are unchanged. */
+header.site.sn .wrap{gap:var(--sp-2)}
+.sn .hdr-r{display:flex;align-items:center;gap:var(--tap-gap);min-width:0}
+.sn .icon-btn{display:inline-flex;align-items:center;justify-content:center;min-width:var(--tap);min-height:var(--tap);color:var(--on-dark);border-radius:var(--r-md)}
+.sn .sitemenu>summary,.sn .dd>summary{list-style:none;cursor:pointer}
+.sn .sitemenu>summary::-webkit-details-marker,.sn .dd>summary::-webkit-details-marker{display:none}
+.sn .sitemenu>summary{display:inline-flex;align-items:center;gap:6px;min-height:var(--tap);padding:0 12px;color:var(--on-dark);font-weight:700;font-size:var(--fs-base);border:1px solid #2A4A7A;border-radius:var(--r-md)}
+.sn .sitemenu .l-close{display:none}.sn .sitemenu[open] .l-close{display:inline}.sn .sitemenu[open] .l-open{display:none}
+header.site.sn nav.mnav{display:none}
+@media(min-width:600px){header.site.sn .sitemenu,header.site.sn .icon-btn.srch{display:none}header.site.sn nav.mnav{display:flex;align-items:center;gap:var(--tap-gap)}}
+header.site.sn .mnav>a,.sn .dd>summary{display:inline-flex;align-items:center;gap:6px;min-height:var(--tap);padding:0 10px;margin-left:0;color:var(--on-dark-muted);font-weight:600;text-decoration:none;border-radius:var(--r-md)}
+header.site.sn .mnav>a.follow-x{color:var(--signal)}
+@media(max-width:879px){header.site.sn .mnav .fx-text{display:none}}
+.sn .dd{position:relative}.sn .dd[open]>summary{color:#fff;background:#0A2A5C}
+.sn .dd[open]>summary .chev{transform:rotate(180deg)}
+.sn .dd-panel{position:absolute;right:0;top:calc(100% + 8px);width:320px;max-width:calc(100vw - 24px);max-height:calc(100dvh - var(--header-offset) - 16px);overflow-y:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 8px 28px rgba(0,15,38,.18);padding:var(--sp-3);z-index:60}
+.sn .dd-panel.wide{width:400px}
+.sn .dd-h{font-size:var(--fs-sm);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;margin:var(--sp-2) var(--sp-2) var(--sp-1)}
+/* phone menu: full screen under the sticky header; the page behind is locked (html.sn-lock, js/site-nav.js) */
+.sn .menu-panel{position:fixed;left:0;right:0;top:var(--header-offset);bottom:0;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:var(--sp-4) calc(var(--gutter) + var(--safe-r)) calc(var(--sp-6) + var(--safe-b)) calc(var(--gutter) + var(--safe-l));z-index:60}
+html.sn-lock,html.sn-lock body{overflow:hidden}
+.sn .m-grp{margin:0 0 var(--sp-5)}
+.sn .m-grp h2{font-size:var(--fs-sm);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 var(--sp-2);font-weight:700}
+.sn .m-list{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.sn .m-list li+li{border-top:1px solid var(--line)}
+.sn .m-list a{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);min-height:48px;min-width:0;margin-left:0;padding:var(--sp-2) var(--sp-4);color:var(--ink);font-weight:600;text-decoration:none;border-radius:0;box-shadow:none}
+.sn .m-list a:hover{background:#F0F4FA;color:var(--ink)}
+.sn .m-list a .sub{font-weight:400;font-size:var(--fs-sm);color:var(--muted);text-align:right}
+.sn .m-list a.follow-x{justify-content:flex-start;color:var(--ink)}
+.sn .m-sub-h{display:block;padding:var(--sp-3) var(--sp-4) var(--sp-1);font-size:var(--fs-sm);font-weight:700;color:var(--muted)}
+.sn .m-sub ul{list-style:none;margin:0;padding:0}.sn .m-sub li{border-top:0}
+.sn .dd-panel .m-list{border:0;border-radius:0}.sn .dd-panel .m-list a{padding-left:var(--sp-2);padding-right:var(--sp-2)}
+.sn .dd-panel .m-sub-h{padding-left:var(--sp-2)}
+/* find an institution */
+.sn .m-search{margin:0 0 var(--sp-5)}
+.sn .dd-panel .m-search{margin:0 0 var(--sp-3)}
+.sn .m-search label{display:block;font-weight:700;margin:0 0 var(--sp-2);color:var(--ink)}
+.sn .m-search .row{display:flex;gap:var(--sp-2)}
+.sn .m-search input{flex:1;min-width:0;min-height:var(--tap);font-size:max(16px,var(--fs-base));padding:0 var(--sp-3);border:1px solid #9AA9BD;border-radius:var(--r-md);background:#fff;color:var(--ink)}
+.sn .m-search button{min-height:var(--tap);min-width:var(--tap);padding:0 var(--sp-4);border:0;border-radius:var(--r-md);background:var(--navy-700);color:#fff;font-weight:700;font-size:var(--fs-base)}
+.sn .ta-st{font-size:var(--fs-sm);color:var(--muted);margin:var(--sp-2) 0 0}.sn .ta-st:empty{display:none}
+.sn .ta{margin:var(--sp-2) 0 0}
+header.site.sn .ta a{display:grid;grid-template-columns:1fr;gap:0;align-items:center;justify-content:stretch;min-height:52px;min-width:0;margin-left:0;padding:var(--sp-2) var(--sp-3);color:var(--ink);font-weight:400;text-decoration:none;border-radius:0;box-shadow:none}
+.sn .ta .nm{font-weight:700;color:var(--brand)}.sn .ta .sub{font-size:var(--fs-sm);color:var(--muted)}
+header.site.sn .ta a:hover{background:#F0F4FA}
+.sn .menu-panel :focus-visible,.sn .dd-panel :focus-visible{outline:3px solid var(--focus);outline-offset:-3px}

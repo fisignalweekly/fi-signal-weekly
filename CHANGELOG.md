@@ -2,6 +2,10 @@
 
 Production releases of the FI Signal Weekly site. Entries are dated in Eastern Time and listed newest first. Version numbers follow semantic versioning: the patch number increases for a fix, the minor number for a feature, and the major number for a breaking change.
 
+## v1.9.0 (2026-12-09, ET)
+
+New site header on the home page, About, Vendor platform changes and every directory page. On phones, a Menu button opens a full-screen menu with a search for any bank or credit union and three groups: Signals, Directory and About. On wider screens, Signals and Directory open as dropdowns, and Directory has the same search. The search list loads only when you tap into the field. Directory lists the institutions with a full profile. Escape closes the menu, keyboard focus stays inside it while it is open, and the page behind it doesn't scroll. Without JavaScript the menus still open and the search still goes to the directory.
+
 ## v1.8.0 (2026-12-09, ET)
 
 Institution pages can now show three new sections from a per-institution profile file: Leadership (the current executive team), Treasury team (the treasury lead first, then the team by function) and Earnings (latest-quarter figures and what management said). Every person, figure and quote links to its public source, only verified records appear, personal contact details never appear, and a section with no data is left out entirely. Piloted on two institution pages. The Key executives heading is renamed Leadership changes. Contact links now use the public address, and validation fails on any other contact address.
