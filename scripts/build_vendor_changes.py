@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from unlisted import is_unlisted          # never link an unlisted page
 from build_directory import STATES, CF_BEACON
+import site_nav                           # shared site header (spec 15)
 
 CACHE = "20261121vendor"
 SHOW_FIRST = 6      # rows shown per group before "Show N more"
@@ -203,6 +204,8 @@ def write_html(entries):
 <script src="/js/vendor.js?v={CACHE}" defer></script>
 {CF_BEACON}</body></html>
 """
+    total = len(json.loads((ROOT / "data/institutions.json").read_text(encoding="utf-8"))["rows"])
+    page = site_nav.apply(page, total, site_nav.read_profiles(str(ROOT)), str(ROOT))
     out = ROOT / "vendor-changes/index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page, encoding="utf-8")
