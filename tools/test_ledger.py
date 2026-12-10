@@ -575,5 +575,30 @@ class SnapshotPruneTests(Fixture):
 
 
 
+
+class StagingSnapshotSkipTests(Fixture):
+    def snaps(self):
+        d = self.data / "snapshots"
+        return sorted(p.name for p in d.iterdir()) if d.is_dir() else []
+
+    def test_staging_files_are_not_copied_but_ledger_is_rebuilt(self):
+        for name in ("staging.tsv", "staging-backfill.tsv"):
+            code, out, err = self.L("snapshot", str(self.data / name))
+            self.assertEqual(code, 0, err)
+            self.assertIn("skipped", err)
+        code, out, err = self.L("snapshot", "staging.tsv")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.snaps(), [])
+        self.assertTrue((self.data / "ledger.tsv").is_file())
+
+    def test_other_files_are_still_copied(self):
+        (self.data / "scoreboard.tsv").write_text("a\tb\n1\t2\n")
+        code, out, err = self.L("snapshot", "scoreboard.tsv")
+        self.assertEqual(code, 0, err)
+        names = self.snaps()
+        self.assertEqual(len(names), 1)
+        self.assertTrue(names[0].startswith("scoreboard."))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

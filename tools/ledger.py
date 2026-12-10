@@ -13,7 +13,8 @@ needs_review from older ledger files.)
 
 Subcommands:
   build                    full idempotent rebuild of ledger.tsv (also the default with no subcommand)
-  snapshot <file>          copy <file> into snapshots/ (keep last 10), then build
+  snapshot <file>          copy <file> into snapshots/ (keep last 10), then build;
+                           staging.tsv and staging-backfill.tsv are not copied, only rebuilt
   snapshot --prune         list snapshots older than the latest publish (dry run);
                            --yes deletes them, always keeping the newest per source
   verified-unpublished     rows with status=verified that are not live
@@ -1439,6 +1440,11 @@ def snapshot(target: str) -> Path:
         src = (FI / src) if (FI / src).exists() else src.resolve()
     if not src.is_file():
         raise SystemExit(f"snapshot: no such file: {src}")
+    if src.resolve() in {p.resolve() for p in STAGING_FILES}:
+        # Staging files are not backed up; the ledger is the record. Rebuild only.
+        print(f"snapshot: skipped {src.name} (staging files are not backed up); rebuilding ledger", file=sys.stderr)
+        build()
+        return src
     SNAPSHOTS.mkdir(exist_ok=True)
     name = src.name[:-4] if src.name.endswith(".tsv") else src.name
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
