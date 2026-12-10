@@ -207,3 +207,10 @@ details.kf .chev{flex-shrink:0}details.kf[open]>summary .chev{transform:rotate(1
 details.kf>dl.facts{margin-top:0;border-top-left-radius:0;border-top-right-radius:0}
 @media(min-width:1024px){.snaps{grid-template-columns:1fr 1fr;align-items:start}.mini-figs{grid-template-columns:repeat(3,1fr)}.fi-page.ov{max-width:none}}
 .fi-page .sub-h1{font-size:var(--fs-xl)}
+/* Section page breadcrumb (spec 15, UX QA #80 item 1): one row at every width, so wrapped 44px rows never touch.
+   Under 600px the state crumb is dropped (its separator too) and the institution link shrinks with an ellipsis.
+   nav.sec-crumbs (0,1,1) beats nav (0,0,1); items keep min-height 44px from .crumbs a. */
+nav.sec-crumbs{display:flex;flex-wrap:nowrap;min-width:0}
+nav.sec-crumbs>a,nav.sec-crumbs>[aria-current],nav.sec-crumbs>.sep,nav.sec-crumbs>a.crumb-name{white-space:nowrap;flex-shrink:0}
+nav.sec-crumbs>a.crumb-name{min-width:var(--tap);flex:0 1 auto;display:block;line-height:var(--tap);overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media(max-width:599px){nav.sec-crumbs>a.crumb-st,nav.sec-crumbs>a.crumb-st+span.sep{display:none}}

@@ -180,6 +180,18 @@ def crumbs(items):
     return '<nav class="crumbs" aria-label="Breadcrumb">' + '<span class="sep" aria-hidden="true">›</span>'.join(parts) + "</nav>"
 
 
+def sec_crumbs(items):
+    """Section page breadcrumb (spec 15): one row at every width. Below 600px the state crumb is dropped and the
+    institution link is cut with an ellipsis when it doesn't fit; from 600px up every crumb shows in full."""
+    parts = []
+    for i, (label, href) in enumerate(items):
+        cls = "crumb-st" if i == 1 else "crumb-name" if i == 2 else ""
+        at = f' class="{cls}"' if cls else ""
+        parts.append(f'<a href="{e(href)}"{at}>{e(label)}</a>' if href else f'<span aria-current="page"{at}>{e(label)}</span>')
+    return ('<nav class="crumbs sec-crumbs" aria-label="Breadcrumb">'
+            + '<span class="sep" aria-hidden="true">›</span>'.join(parts) + "</nav>")
+
+
 def fi_li(x, show_state=False):
     a = money(x["total_assets"])
     bits = [e(x["city"]) + (", " + e(x["state"]) if show_state else ""), "Credit union" if x["charter_type"] == "cu" else "Bank"]
@@ -552,7 +564,7 @@ def build(files):
                     "tech": f'Online banking, mobile app, core and bill pay providers at {x["name"]}, {place}, with sources and method.'}
         pages_ = secs + ([("tech", "Technology stack", prov_html)] if tech else [])
         for k, lab, content in pages_:
-            sbody = (crumbs([("Directory", "/fi/"), (st_name, f'/fi/{x["state"].lower()}/'), (x["name"], base), (lab, None)]) +
+            sbody = (sec_crumbs([("Directory", "/fi/"), (st_name, f'/fi/{x["state"].lower()}/'), (x["name"], base), (lab, None)]) +
                      f'<article class="fi-page sec">{head.replace("<h1>", "<h1 class=\"sub-h1\">", 1)}' + tabs(k) + "{TOC}" + content + more_links + "</article>")
             sbody = sbody.replace("{TOC}", toc_nav(sbody), 1)
             files[f'{base.lstrip("/")}{k}/index.html'] = page(f'{x["name"]}: {lab} ({place}) | FI Signal Weekly', sec_desc[k], f"{base}{k}/", sbody,
