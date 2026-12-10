@@ -168,3 +168,42 @@ nav.fi-toc .fi-list{width:100%}
 .fi-toc .fi-list a:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .fi-page h2[id]{scroll-margin-top:0}
 @media(min-width:820px){.fi-toc{max-width:60ch}}
+/* Spec 15 option A: institution overview (snapshot cards) and section pages (Signals, People, Financials, Technology stack).
+   nav.sec-tabs a (0,1,2) beats the global nav a (0,0,2); nav.sec-tabs (0,1,1) beats nav (0,0,1). */
+nav.sec-tabs{display:block;margin:var(--sp-4) calc(-1 * var(--gutter)) var(--sp-2);background:var(--bg);border-bottom:1px solid var(--line)}
+nav.sec-tabs ul{list-style:none;margin:0;padding:0 var(--gutter);display:grid;width:100%;box-sizing:border-box;grid-auto-flow:column;grid-auto-columns:1fr;gap:var(--tap-gap)}
+nav.sec-tabs a{display:flex;align-items:center;justify-content:center;min-height:var(--tap);margin-left:0;padding:0 2px;font-weight:700;font-size:var(--fs-sm);color:var(--brand);text-decoration:none;border-bottom:3px solid transparent;text-align:center;line-height:1.15}
+nav.sec-tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--navy-700)}
+nav.sec-tabs a:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+@media(min-width:600px){nav.sec-tabs a{font-size:var(--fs-base)}nav.sec-tabs ul{grid-auto-columns:auto;justify-content:start;gap:var(--sp-6)}}
+.snaps{display:grid;gap:var(--sp-4);margin:var(--sp-4) 0}
+.snap{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-4);min-width:0}
+.snap>h2{margin:0 0 var(--sp-3);font-size:var(--fs-lg)}
+.snap-sum{margin:calc(-1 * var(--sp-2)) 0 var(--sp-3);font-size:var(--fs-sm);color:var(--muted)}
+.snap .sig-list{gap:var(--sp-2)}
+.snap .see-all{display:flex;align-items:center;justify-content:space-between;min-height:var(--tap);margin:var(--sp-3) calc(-1*var(--sp-4)) calc(-1*var(--sp-4));padding:0 var(--sp-4);border-top:1px solid var(--line);font-weight:700;color:var(--brand);text-decoration:none;border-radius:0 0 var(--r-lg) var(--r-lg)}
+.snap .see-all:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.snap .empty-note{margin:0}
+@media(min-width:760px){.snap .empty-note a{padding-top:11px;padding-bottom:11px}}
+.mini-ppl{list-style:none;margin:0;padding:0}
+.mini-ppl li{padding:var(--sp-2) 0}.mini-ppl li+li{border-top:1px solid var(--line)}
+.mini-ppl .p-name{margin:0;font-weight:700}.mini-ppl .p-title{margin:0;color:var(--muted);font-size:var(--fs-sm)}
+.mini-ppl h3{font-size:var(--fs-sm);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:var(--sp-3) 0 0}
+.mini-figs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:var(--sp-2)}
+.mini-figs li{border:1px solid var(--line);border-radius:var(--r-md);padding:var(--sp-2) var(--sp-3)}
+.mini-figs dl{margin:0}.mini-figs dt{font-size:var(--fs-sm);color:var(--muted);font-weight:600}.mini-figs dd{margin:0;font-size:var(--fs-lg);font-weight:800}
+.mini-prov{margin:0;display:grid;gap:0}
+.mini-prov>div{display:flex;justify-content:space-between;gap:var(--sp-3);padding:var(--sp-2) 0;border-top:1px solid var(--line)}
+.mini-prov>div:first-child{border-top:0}
+.mini-prov dt{font-weight:600}.mini-prov dd{margin:0;text-align:right;font-weight:700}.mini-prov dd.none{color:var(--muted);font-weight:400}
+.snap .meta-line{font-size:var(--fs-sm);color:var(--muted);margin:var(--sp-2) 0 0}
+details.kf>summary{list-style:none;cursor:pointer}
+details.kf>summary::-webkit-details-marker{display:none}
+details.kf{margin:var(--sp-4) 0}
+details.kf>summary{display:flex;align-items:center;justify-content:space-between;min-height:var(--tap);padding:0 var(--sp-4);background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);font-weight:700;color:var(--brand)}
+details.kf[open]>summary{border-radius:var(--r-lg) var(--r-lg) 0 0}
+details.kf>summary:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+details.kf .chev{flex-shrink:0}details.kf[open]>summary .chev{transform:rotate(180deg)}
+details.kf>dl.facts{margin-top:0;border-top-left-radius:0;border-top-right-radius:0}
+@media(min-width:1024px){.snaps{grid-template-columns:1fr 1fr;align-items:start}.mini-figs{grid-template-columns:repeat(3,1fr)}.fi-page.ov{max-width:none}}
+.fi-page .sub-h1{font-size:var(--fs-xl)}

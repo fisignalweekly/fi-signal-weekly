@@ -272,3 +272,54 @@ def css_hash(root):
     """Cache-buster for css/fi-profile.css (only pages with a profile link it, so edits don't touch every page)."""
     with open(os.path.join(root, "css", "fi-profile.css"), "rb") as f:
         return hashlib.sha1(f.read()).hexdigest()[:10]
+
+
+# ---------------------------------------------------------------- overview snapshot cards (spec 15 option A)
+def lead_order(prof):
+    """Leadership in main-list order: the CEO (or first C-level person), the other C-level people, then everyone else."""
+    ps = (prof or {}).get("leadership") or []
+    cs = [p for p in ps if is_c_level(p["title"])]
+    if not cs:
+        return list(ps)
+    ti = next((i for i, p in enumerate(cs) if re.search(r"chief executive|\bceo\b", p["title"], re.I)), 0)
+    return [cs[ti]] + cs[:ti] + cs[ti + 1:] + [p for p in ps if not is_c_level(p["title"])]
+
+
+def treasury_people(prof):
+    t = (prof or {}).get("treasury") or {}
+    return ([t["head"]] if t.get("head") else []) + [p for g in t.get("team") or [] for p in g["people"]]
+
+
+def _mini(ps):
+    return "".join(f'<li><p class="p-name">{e(p["name"])}</p>' + (f'<p class="p-title">{e(p["title"])}</p>' if p["title"] else "") + "</li>" for p in ps)
+
+
+def people_snap(prof, href):
+    """Overview card: one-line summary, top 3 of Leadership, first 2 of the Treasury team, then a link to the People page."""
+    lead, tre = lead_order(prof), treasury_people(prof)
+    if not lead and not tre:
+        return ""
+    tot = len(lead) + len(tre)
+    first = (lead or tre)[0]
+    summary = f'{tot} {"person" if tot == 1 else "people"} · {first["name"]}' + (f', {first["title"]}' if first["title"] else "")
+    h = (f'{e(LABELS["leadership"])} <span class="count-pill">{len(lead)}</span>' if lead else e(LABELS["treasury"]))
+    tre_html = (f'<li class="mini-h"><h3>{e(LABELS["treasury"])}</h3></li>' + _mini(tre[:2])) if lead and tre else _mini(tre[:3]) if tre else ""
+    return (f'<section class="snap" aria-labelledby="s-org"><h2 id="s-org">{h}</h2><p class="snap-sum">{e(summary)}</p>'
+            f'<ul class="mini-ppl">{_mini(lead[:3])}{tre_html}</ul>'
+            f'<a class="see-all" href="{e(href)}">See all {tot} {"person" if tot == 1 else "people"} <span aria-hidden="true">›</span></a></section>')
+
+
+def earnings_snap(prof, href):
+    """Overview card: one-line summary (period, figures, quotes), the first 3 figures, then a link to Financials."""
+    en = (prof or {}).get("earnings") or {}
+    figs = en.get("figures") or []
+    if not figs:
+        return ""
+    qs = en.get("mgmt") or []
+    bits = [en["period"]] if en.get("period") else []
+    bits.append(f'{len(figs)} figure{"s" if len(figs) != 1 else ""}')
+    if len(qs) >= MGMT_MIN:
+        bits.append(f'{len(qs)} quote{"s" if len(qs) != 1 else ""}')
+    li = "".join(f'<li><dl><dt>{e(f["label"])}</dt><dd>{e(f.get("headline") or f["value"])}</dd></dl></li>' for f in figs[:3])
+    return (f'<section class="snap" aria-labelledby="s-earn"><h2 id="s-earn">{e(LABELS["earnings"])}</h2><p class="snap-sum">{e(" · ".join(bits))}</p>'
+            f'<ul class="mini-figs">{li}</ul><a class="see-all" href="{e(href)}">See all {len(figs)} figure{"s" if len(figs) != 1 else ""} <span aria-hidden="true">›</span></a></section>')

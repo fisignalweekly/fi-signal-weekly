@@ -2,6 +2,10 @@
 
 Production releases of the FI Signal Weekly site. Entries are dated in Eastern Time and listed newest first. Version numbers follow semantic versioning: the patch number increases for a fix, the minor number for a feature, and the major number for a breaking change.
 
+## v1.10.0 (2026-12-09, ET)
+
+Each institution page is now a short overview with summary cards: Signals first, then Technology stack, Leadership and Earnings (or Peer rank when there is no Earnings). Each card ends in a "See all" link to a separate section page: Signals (with Leadership changes and Mergers & charter history), People (Leadership and Treasury team), Financials (Earnings, Assets, deposits & loans and Peer rank) and Technology stack (sources and method). A row of tabs links between the overview and its section pages, and a tab appears only when that page has data. Key facts is folded near the bottom of the overview, above Similar institutions. The "On this page" jump list stays on section pages that have four or more sections. Only institution pages with signals are indexed, including their section pages, and sitemap.xml lists the same pages.
+
 ## v1.9.0 (2026-12-09, ET)
 
 New site header on the home page, About, Vendor platform changes and every directory page. On phones, a Menu button opens a full-screen menu with a search for any bank or credit union and three groups: Signals, Directory and About. On wider screens, Signals and Directory open as dropdowns, and Directory has the same search. The search list loads only when you tap into the field. Directory lists the institutions with a full profile. Escape closes the menu, keyboard focus stays inside it while it is open, and the page behind it doesn't scroll. Without JavaScript the menus still open and the search still goes to the directory.

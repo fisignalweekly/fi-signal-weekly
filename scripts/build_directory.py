@@ -36,6 +36,7 @@ from trigger_types import TYPES as TYPE_LABEL, is_board_row  # one list of board
 import fi_sections as S
 import fi_profiles as P
 import site_nav as N
+LABELS_TRE = P.LABELS["treasury"].lower()  # "treasury team"
 import build_benchmarks as BB
 TIERS = [("lt500m", "Under $500M", 0, 5e8), ("500m-1b", "$500M–$1B", 5e8, 1e9), ("1b-10b", "$1B–$10B", 1e9, 1e10),
          ("10b-50b", "$10B–$50B", 1e10, 5e10), ("50b+", "$50B+", 5e10, float("inf")), ("na", "Assets not reported", None, None)]
@@ -467,27 +468,71 @@ def build(files):
             bench = S.bench_block(cr, QS, x["charter_type"], BM, pser, pn,
                                   tier_name[x["_tier"]], S.chart_events(cr.get("hist"), rows, QS, f0))
         dl = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in facts)
+        base = x["_path"]
+        prof = profiles.get(x["id"])
         if rows:
-            hist = (f'<h2 id="sig-h">Signals <span class="count-pill">{len(rows)}</span></h2><ul class="sig-list">' + "".join(sig_li(r) for r in rows) + "</ul>")
+            sig_html = (f'<h2 id="sig-h">Signals <span class="count-pill">{len(rows)}</span></h2><ul class="sig-list">' + "".join(sig_li(r) for r in rows) + "</ul>")
         else:
-            hist = (f'<h2 id="sig-h">Signals</h2><p class="empty-note">No signals on the board yet for {e(x["name"])}{"" if x["name"].rstrip().endswith(".") else "."} New signals go up every weekday. '
-                    f'<a href="/#subscribe">Get the Friday digest</a>.</p>')
-        if showcase and not any(r["type"] == "branch_opening" for r in rows):
-            hist += ('<p class="empty-note branch-none">Branch openings: none verified yet. We list a new branch here once the '
-                     'institution\'s own announcement or its regulator record confirms it.</p>')
+            sig_html = (f'<h2 id="sig-h">Signals</h2><p class="empty-note">No signals on the board yet for {e(x["name"])}{"" if x["name"].rstrip().endswith(".") else "."} New signals go up every weekday. '
+                        f'<a href="/#subscribe">Get the Friday digest</a>.</p>')
+        branch_none = ('<p class="empty-note branch-none">Branch openings: none verified yet. We list a new branch here once the '
+                       'institution\'s own announcement or its regulator record confirms it.</p>') if showcase and not any(r["type"] == "branch_opening" for r in rows) else ""
+        hist_html = S.history_section(cr.get("hist"), rows, CLASS_LABEL, x["charter_type"], TYPE_LABEL)
+        has_hist = 'class="ex-list"' in hist_html
+        lead_html, tre_html, earn_html = P.leadership_section(prof), P.treasury_section(prof), P.earnings_section(prof)
+        strat_html = S.strategy_section(strategy.get(x["id"], [])) if S.feature_on("strategic_priorities", showcase) else ""
+        has_trend = any(v is not None for v in cr["a"])
+        prov_html = provider_block(x, prov, board_by_url)
+        idf = [(lab, resolve_provider(prov.get(x["id"], {}).get(f, []))[0]) for f, lab in PROV_FIELDS]
+        # Spec 15 option A: an overview plus one page per section group; a section page (and its tab) exists only with data
+        secs = []
+        if rows or has_hist:
+            secs.append(("signals", "Signals", sig_html + branch_none + S.exec_section(rows, TYPE_LABEL) + hist_html))
+        if lead_html or tre_html:
+            secs.append(("people", "People", lead_html + tre_html))
+        if earn_html or strat_html or has_trend or peer:
+            secs.append(("financials", "Financials", earn_html + strat_html + S.trend_section(cr, QS, AS_OF, x["charter_type"], bench) + S.peer_section(peer)))
+        tech = any(v for _, v in idf)
+        have = {k for k, *_ in secs}
+        def tabs(cur):
+            if not secs:
+                return ""
+            li = "".join(f'<li><a href="{e(base if k == "overview" else base + k + "/")}"' + (' aria-current="page"' if k == cur else "") + f'>{l}</a></li>'
+                         for k, l in [("overview", "Overview")] + [(k, l) for k, l, _ in secs])
+            return f'<nav class="sec-tabs" aria-label="Sections"><ul>{li}</ul></nav>'
+        # overview snapshot cards
+        if rows:
+            n_ = len(rows)
+            sig_card = (f'<section class="snap" aria-labelledby="sig-h"><h2 id="sig-h">Signals <span class="count-pill">{n_}</span></h2>'
+                        f'<ul class="sig-list">{"".join(sig_li(r) for r in rows[:3])}</ul>'
+                        f'<a class="see-all" href="{e(base)}signals/">See all {n_} signal{"s" if n_ != 1 else ""} <span aria-hidden="true">›</span></a></section>')
+        else:
+            sig_card = (f'<section class="snap" aria-labelledby="sig-h">{sig_html}{branch_none}' +
+                        (f'<a class="see-all" href="{e(base)}signals/">Mergers &amp; charter history <span aria-hidden="true">›</span></a>' if has_hist else "") + "</section>")
+        found = [v["value"] for _, v in idf if v]
+        prov_sum = (", ".join(dict.fromkeys(found)) + " · " if found else "") + f'{len(idf) - len(found)} of {len(idf)} not yet identified'
+        # spec 15: no one-line summary when no provider is identified (no filler); the per-field list still says "Not yet identified"
+        sum_html = f'<p class="snap-sum">{e(prov_sum)}</p>' if found else ""
+        mini = "".join(f'<div><dt>{e(lab)}</dt><dd' + ("" if v else ' class="none"') + f'>{e(v["value"]) if v else "Not yet identified"}'
+                       + (f' <span class="prov-when">(announced {fmt_date(v["last_updated"])})</span>' if v and v["status"] == "announced" else "") + "</dd></div>"
+                       for lab, v in idf)
+        upd = max((v["last_updated"] for _, v in idf if v and v["last_updated"]), default="")
+        tech_card = (f'<section class="snap" aria-labelledby="prov-h"><h2 id="prov-h">Technology stack</h2>{sum_html}'
+                     f'<dl class="mini-prov">{mini}</dl>' + (f'<p class="meta-line">Updated {fmt_date(upd)}</p>' if upd else "") +
+                     (f'<a class="see-all" href="{e(base)}tech/">Sources and method <span aria-hidden="true">›</span></a>' if tech else "") + "</section>")
+        fin_card = P.earnings_snap(prof, base + "financials/")
+        if not fin_card and peer and "financials" in have:
+            fin_card = (f'<section class="snap" aria-labelledby="peer-h"><h2 id="peer-h">Peer rank</h2><p class="snap-sum">{peer[0]}</p>'
+                        f'<a class="see-all" href="{e(base)}financials/">See all financials <span aria-hidden="true">›</span></a></section>')
+        head = (f'<h1>{e(x["name"])}</h1>'
+                f'<p class="fi-sub">{"Credit union" if x["charter_type"] == "cu" else "Bank"} · {e(x["city"])}, {e(x["state"])}' + (f" · {e(a)} in assets" if a else "") + "</p>")
+        more_links = (f'<p class="more-links"><a href="/?state={e(x["state"])}">{e(st_name)} on the board</a><a href="/fi/{x["state"].lower()}/">All {e(st_name)} institutions</a>'
+                      f'<a href="/fi/assets/{e(x["_tier"])}/">{e(tier_name[x["_tier"]])}</a></p>')
         body = (crumbs([("Directory", "/fi/"), (st_name, f'/fi/{x["state"].lower()}/'), (x["name"], None)]) +
-                f'<article class="fi-page"><h1>{e(x["name"])}</h1>'
-                f'<p class="fi-sub">{"Credit union" if x["charter_type"] == "cu" else "Bank"} · {e(x["city"])}, {e(x["state"])}' + (f" · {e(a)} in assets" if a else "") + "</p>"
-                + S.header_trend(cr, AS_OF) +
-                "{TOC}" +
-                f'<dl class="facts">{dl}</dl>' + S.trend_section(cr, QS, AS_OF, x["charter_type"], bench) + S.peer_section(peer) +
-                provider_block(x, prov, board_by_url) +
-                P.profile_sections(profiles.get(x["id"])) +  # Leadership, Treasury team, Earnings (spec 14)
-                (S.strategy_section(strategy.get(x["id"], [])) if S.feature_on("strategic_priorities", showcase) else "") +
-                S.exec_section(rows, TYPE_LABEL) +
-                S.history_section(cr.get("hist"), rows, CLASS_LABEL, x["charter_type"], TYPE_LABEL) + hist +
-                S.similar_section(x, sim, sim_v, st_name, tier_name[x["_tier"]], fi_li) +
-                f'<p class="more-links"><a href="/?state={e(x["state"])}">{e(st_name)} on the board</a><a href="/fi/{x["state"].lower()}/">All {e(st_name)} institutions</a><a href="/fi/assets/{e(x["_tier"])}/">{e(dict((t[0], t[1]) for t in TIERS)[x["_tier"]])}</a></p></article>')
+                f'<article class="fi-page ov">{head}' + S.header_trend(cr, AS_OF) + tabs("overview") +
+                f'<div class="snaps">{sig_card}{tech_card}{P.people_snap(prof, base + "people/")}{fin_card}</div>'
+                f'<details class="kf"><summary>Key facts {N.CHEV}</summary><dl class="facts">{dl}</dl></details>' +
+                S.similar_section(x, sim, sim_v, st_name, tier_name[x["_tier"]], fi_li) + more_links + "</article>")
         place = f'{x["city"]}, {x["state"]}'
         if rows:
             latest = rows[0]
@@ -498,11 +543,22 @@ def build(files):
             title = f'{x["name"]} ({place} {cw}) | FI Signal Weekly'
             desc = (f'{x["name"]} is a {place} {cw}' + (f" with {a} in assets ({x['assets_as_of']} call report)" if a else "") +
                     f'. Charter, website and {"NCUA" if x["charter_type"] == "cu" else "FDIC"} record.')
-        body = body.replace("{TOC}", toc_nav(body), 1)
-        files[x["_path"].lstrip("/") + "index.html"] = page(title, desc, x["_path"], body, noindex=not x["_n"],
-                                                            extra_head=f'\n<link rel="stylesheet" href="/css/fi-v2.css?v={V}">' +
-                                                            (f'\n<link rel="stylesheet" href="/css/fi-profile.css?v={PV}">' if P.profile_sections(profiles.get(x["id"])) else ""),
-                                                            scripts=f'<script src="/js/fi-chart.js?v={V}" defer></script>\n')
+        prof_css = f'\n<link rel="stylesheet" href="/css/fi-profile.css?v={PV}">' if (lead_html or tre_html or earn_html) else ""
+        fi_head = f'\n<link rel="stylesheet" href="/css/fi-v2.css?v={V}">' + prof_css
+        files[base.lstrip("/") + "index.html"] = page(title, desc, base, body, noindex=not x["_n"], extra_head=fi_head)
+        sec_desc = {"signals": f'Signals, leadership changes and merger and charter history for {x["name"]}, {place}. Every signal links to its public source.',
+                    "people": f'Leadership and {LABELS_TRE} at {x["name"]}, {place}. Every person links to a public source.',
+                    "financials": f'Call report assets, deposits and loans and peer rank for {x["name"]}, {place}' + (", plus the latest earnings" if earn_html else "") + ".",
+                    "tech": f'Online banking, mobile app, core and bill pay providers at {x["name"]}, {place}, with sources and method.'}
+        pages_ = secs + ([("tech", "Technology stack", prov_html)] if tech else [])
+        for k, lab, content in pages_:
+            sbody = (crumbs([("Directory", "/fi/"), (st_name, f'/fi/{x["state"].lower()}/'), (x["name"], base), (lab, None)]) +
+                     f'<article class="fi-page sec">{head.replace("<h1>", "<h1 class=\"sub-h1\">", 1)}' + tabs(k) + "{TOC}" + content + more_links + "</article>")
+            sbody = sbody.replace("{TOC}", toc_nav(sbody), 1)
+            files[f'{base.lstrip("/")}{k}/index.html'] = page(f'{x["name"]}: {lab} ({place}) | FI Signal Weekly', sec_desc[k], f"{base}{k}/", sbody,
+                                                             noindex=not x["_n"], extra_head=fi_head,
+                                                             scripts=f'<script src="/js/fi-chart.js?v={V}" defer></script>\n' if k == "financials" else "")
+        x["_secs"] = [k for k, *_ in pages_]
 
     # state pages
     by_state = defaultdict(list)
@@ -593,8 +649,8 @@ def build(files):
                                           "rows": srows}, ensure_ascii=False, separators=(",", ":")).replace('],[', '],\n[') + "\n"
     files["fi/linked.json"] = json.dumps({x["id"]: x["_path"] for x in inst if x["_n"]}, ensure_ascii=False, indent=0, sort_keys=True) + "\n"
 
-    # sitemap: board, about, directory indexes, and institution pages with signals only
-    urls = ["/", "/about.html"] + list(STATIC_PAGES) + ["/fi/"] + [f"/fi/{s.lower()}/" for s, *_ in sorted(state_rows)] + [f"/fi/assets/{k}/" for k, *_ in tier_counts] + sorted(x["_path"] for x in inst if x["_n"])
+    # sitemap: board, about, directory indexes, and institution pages (overview and section pages) with signals only
+    urls = ["/", "/about.html"] + list(STATIC_PAGES) + ["/fi/"] + [f"/fi/{s.lower()}/" for s, *_ in sorted(state_rows)] + [f"/fi/assets/{k}/" for k, *_ in tier_counts] + sorted(u for x in inst if x["_n"] for u in [x["_path"]] + [x["_path"] + k + "/" for k in x["_secs"]])
     files["sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
                             "".join(f"  <url><loc>{e(SITE + u)}</loc></url>\n" for u in urls) + "</urlset>\n")
     files["robots.txt"] = f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n"

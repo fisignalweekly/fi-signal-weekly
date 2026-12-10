@@ -180,9 +180,10 @@ assert re.findall(r'<span class="nm">(.*?)</span>', nav) == ["Assets, deposits &
 assert BD.toc_nav('<h2 id="a">A</h2><h2 id="b">B</h2><h2 id="c">C</h2>') == ""
 assert BD.toc_nav('<h2 id="a">A</h2><h2 id="b">B</h2><h2 id="c">C</h2><h2>No id</h2>') == ""
 import glob
-pages = [p for p in glob.glob(os.path.join(ROOT, "fi", "*", "*", "index.html")) if '<article class="fi-page">' in open(p, encoding="utf-8").read()]
-bad = 0
-for p in pages:
+pages = [p for p in glob.glob(os.path.join(ROOT, "fi", "*", "*", "*", "index.html")) if '<article class="fi-page sec">' in open(p, encoding="utf-8").read()]
+overviews = [p for p in glob.glob(os.path.join(ROOT, "fi", "*", "*", "index.html")) if '<article class="fi-page ov">' in open(p, encoding="utf-8").read()]
+bad = sum(1 for p in overviews if "fi-toc" in open(p, encoding="utf-8").read())  # spec 15: overviews are short, no jump list
+for p in pages:  # section pages (spec 15): jump list when 4+ sections, right after the section tabs
     h = open(p, encoding="utf-8").read()
     art = h[h.index("<article"):h.index("</article>")]
     ids = [m.group(1) for m in re.finditer(r'<h2\b[^>]*\bid="([^"]+)"', art)]
@@ -190,14 +191,14 @@ for p in pages:
     m = re.search(r'<nav class="fi-toc".*?</nav>', h, re.S)
     if (m is not None) != (n_h2 >= 4) or (m and re.findall(r'href="#([^"]+)"', m.group(0)) != ids) or len(ids) != n_h2:
         bad += 1
-    if m and not (h.index("<h1") < m.start() < h.index('<dl class="facts"')):
+    if m and not (h.index('<nav class="sec-tabs"') < m.start() < h.index("<h2", h.index("<article"))):
         bad += 1
 assert pages and bad == 0, bad
 for f in ("sitemap.xml", "llms.txt"):
     fp = os.path.join(ROOT, f)
     if os.path.exists(fp):
         assert "fi-toc" not in open(fp, encoding="utf-8").read() and "#sig-h" not in open(fp, encoding="utf-8").read()
-print(f"ok: jump list on {len(pages)} institution pages, links match h2 ids in order, placed before facts")
+print(f"ok: jump list on {len(pages)} section pages, links match h2 ids in order, placed after the tabs; none on {len(overviews)} overviews")
 
 # Strict verified rule (Editor, Dec 9): no field may mark a record unverified
 for rec, want in (({"status": "verified"}, True), ({"verified": True}, True), ({"status": "verified", "verified": True}, True),
