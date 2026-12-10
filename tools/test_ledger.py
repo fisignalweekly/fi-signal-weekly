@@ -122,6 +122,34 @@ class StatusTests(Fixture):
         self.assertEqual(self.L("set", "w-2", "rejected", "--at", "2026-11-17T12:00:00-05:00")[0], 0)
         self.assertEqual(self.rows()["w-2"]["status"], "verified")  # verdict file is dated Nov 18
 
+    def conflicts(self):
+        return [(c["row_id"], c["kind"]) for c in ledger.read_tsv(ledger.CONFLICTS)]
+
+    def test_later_same_day_set_agreeing_with_newest_verdict_clears_disagree(self):
+        # same-day verdict files: an earlier Needs review, then a later Verified
+        (self.data / "verify-am-2026-11-19.tsv").write_text(
+            VERDICT_HEADER + "w-1\tBeta Credit Union\tmerger\t2026-11-16\tNeeds review\t\thttps://example.com/b\n")
+        self.L("build")
+        self.assertEqual(self.L("set", "w-1", "needs_review", "--at", "2026-11-19T05:22:00-05:00")[0], 0)
+        (self.data / "verify-decision-2026-11-19.tsv").write_text(
+            VERDICT_HEADER + "w-1\tBeta Credit Union\tmerger\t2026-11-16\tVerified\t\thttps://example.com/b\n")
+        os.utime(self.data / "verify-am-2026-11-19.tsv", (1_000_000, 1_000_000))
+        self.L("build")
+        self.assertIn(("w-1", "event_verdict_disagree"), self.conflicts())
+        # later same-day set agrees with the newest verdict file: the flag clears
+        self.assertEqual(self.L("set", "w-1", "verified", "--at", "2026-11-19T20:48:00-05:00")[0], 0)
+        self.assertNotIn(("w-1", "event_verdict_disagree"), self.conflicts())
+        self.assertEqual(self.rows()["w-1"]["status"], "verified")
+
+    def test_genuine_same_day_event_disagreement_still_flags(self):
+        # newest same-day verdict is Verified; the latest same-day set says needs_review
+        (self.data / "verify-decision-2026-11-19.tsv").write_text(
+            VERDICT_HEADER + "w-1\tBeta Credit Union\tmerger\t2026-11-16\tVerified\t\thttps://example.com/b\n")
+        self.L("build")
+        self.assertEqual(self.L("set", "w-1", "needs_review", "--at", "2026-11-19T21:00:00-05:00")[0], 0)
+        self.assertIn(("w-1", "event_verdict_disagree"), self.conflicts())
+        self.assertEqual(self.rows()["w-1"]["source"], "conflict")
+
     def test_add_found_on_staging_row_and_dedupe(self):
         code, out, _ = self.L("add", "w-1", "found", "--found-at", "2026-11-18T09:00:00-05:00")
         self.assertEqual(code, 0)

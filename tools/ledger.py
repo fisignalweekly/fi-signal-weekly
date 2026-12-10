@@ -488,6 +488,19 @@ def apply_events(records: dict, now: str) -> tuple[list[list[str]], list[str]]:
     conflicts, warns = [], []
     first_seen = history_first_seen()
     adds: dict[str, dict] = {}
+    # conflicts raised before the event log is applied (verdict files, live match, ...)
+    conflict_before_events = {k: bool(r.get("_conflict")) for k, r in records.items()}
+    event_disagree: dict[str, list[list[str]]] = {}  # open event_verdict_disagree lines per row
+
+    def clear_event_disagree(key: str, rec: dict) -> None:
+        """A later same-day set that agrees with the newest verdict file supersedes
+        earlier same-day set events that disagreed with it."""
+        raised = event_disagree.pop(key, [])
+        if not raised:
+            return
+        conflicts[:] = [c for c in conflicts if not any(c is r for r in raised)]
+        if not conflict_before_events.get(key) and not any(c[0] == key for c in conflicts):
+            rec["_conflict"] = False
     for ev in read_events():
         rid, action = ev.get("row_id", ""), ev.get("action", "")
         if not rid:
@@ -538,7 +551,18 @@ def apply_events(records: dict, now: str) -> tuple[list[list[str]], list[str]]:
             continue
         st = canon_status(ev.get("status", ""))
         cur = rec["status"]
+        v = rec.get("_verdict")
+        ev_day = (parse_when(at) or now_et()).date()
+        comparable = st in DECISIONS and v is not None and not rec.get("_staging_only")
+        same_day_agrees = (comparable and v["day"] == ev_day
+                           and v["status"].replace("flagged", "needs_review") == st)
         if st == cur:
+            # no status change, but a same-day set that agrees with the newest verdict
+            # still supersedes an earlier same-day disagreement
+            if same_day_agrees and cur not in ("live", "published", "corrected"):
+                clear_event_disagree(key, rec)
+                if not rec.get("_conflict") and rec.get("source") == "conflict":
+                    rec["source"] = f"event:set {at}"
             if ev.get("note"):
                 rec["note"] = ev["note"]
             continue
@@ -548,15 +572,17 @@ def apply_events(records: dict, now: str) -> tuple[list[list[str]], list[str]]:
         if st == "corrected" and cur not in ("live", "corrected"):
             warns.append(f"{rid}: set corrected ignored (row is {cur}, not live)")
             continue
-        v = rec.get("_verdict")
-        ev_day = (parse_when(at) or now_et()).date()
-        if st in DECISIONS and v is not None and not rec.get("_staging_only"):
+        if comparable:
             if v["day"] > ev_day:
                 continue  # a newer verdict file supersedes this event
-            if v["day"] == ev_day and v["status"].replace("flagged", "needs_review") != st:
+            if v["day"] == ev_day and not same_day_agrees:
                 rec["_conflict"] = True
-                conflicts.append([key, "event_verdict_disagree", f"ledger-events.tsv@{at} | {v['path'].name}",
-                                  f"{st} | {v['verdict']}"])
+                line = [key, "event_verdict_disagree", f"ledger-events.tsv@{at} | {v['path'].name}",
+                        f"{st} | {v['verdict']}"]
+                conflicts.append(line)
+                event_disagree.setdefault(key, []).append(line)
+            elif same_day_agrees:
+                clear_event_disagree(key, rec)
         rec["status"] = st
         rec["source"] = "conflict" if rec.get("_conflict") else f"event:set {at}"
         if ev.get("note"):

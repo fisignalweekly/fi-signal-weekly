@@ -2,6 +2,10 @@
 
 Production releases of the FI Signal Weekly site. Entries are dated in Eastern Time and listed newest first. Version numbers follow semantic versioning: the patch number increases for a fix, the minor number for a feature, and the major number for a breaking change.
 
+## v1.10.1 (2026-12-09, ET)
+
+Ledger fix: when a same-day status change disagrees with the newest same-day review verdict, and a later same-day status change agrees with that verdict, the disagreement flag is now cleared. A status change that still disagrees with the newest same-day verdict keeps the flag.
+
 ## v1.5.0 (2026-11-24, ET)
 
 Adds a public page for vendor platform notices, with dated facts, the vendor's own wording, and a filterable list of institutions from a login-page scan.
